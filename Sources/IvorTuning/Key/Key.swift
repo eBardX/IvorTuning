@@ -2,10 +2,10 @@
 
 /// A musical key: atonal, diatonic (with or without a known mode), or custom.
 ///
-/// A key is descriptive: it says what key the music is in, and the signature it's written with
+/// A key is descriptive: it says what key the music is in, and the signature it’s written with
 /// follows from it. It never decides how a note is spelled.
 ///
-/// - An ``atonal`` key says there's no key, and is written with no signature.
+/// - An ``atonal`` key says there’s no key, and is written with no signature.
 /// - A ``diatonic(_:)`` key is one of the 15 diatonic signatures, with a mode (`"F♯ minor"`) or
 ///   without one (`"F♯ C♯ G♯"`, the signature known but not the tonic).
 /// - A ``custom(_:)`` key is any other signature built from single sharps and flats
@@ -19,7 +19,7 @@ public enum Key {
     /// No key: the music is written with no signature.
     case atonal
 
-    /// A custom key: a signature whose pitch classes don't form a diatonic collection.
+    /// A custom key: a signature whose pitch classes don’t form a diatonic collection.
     case custom(Signature)
 
     /// A diatonic key, with or without a mode.
@@ -30,12 +30,39 @@ public enum Key {
 
 extension Key {
 
+    // MARK: Public Type Methods
+
+    /// Returns a diatonic key from its number of fifths and its mode.
+    ///
+    /// - Parameter fifths: The number of sharps (when positive) or flats (when negative), from
+    ///                     −7 to +7.
+    /// - Parameter mode:   The mode, or `nil` if it isn’t known.
+    ///
+    /// - Returns:  `nil` if `fifths` is outside −7…+7.
+    public static func diatonic(fifths: Int,
+                                mode: Mode?) -> Self? {
+        Diatonic(fifths: fifths,
+                 mode: mode).map { .diatonic($0) }
+    }
+
+    /// Returns a diatonic key from its tonic and mode.
+    ///
+    /// - Parameter tonic:  The tonic (e.g., `.fSharp` for F♯ minor).
+    /// - Parameter mode:   The mode.
+    ///
+    /// - Returns:  `nil` if the key’s signature would need more than seven sharps or flats.
+    public static func diatonic(tonic: PitchClass,
+                                mode: Mode) -> Self? {
+        Diatonic(tonic: tonic,
+                 mode: mode).map { .diatonic($0) }
+    }
+
     // MARK: Public Initializers
 
     /// Creates the key a written signature gives, with no mode.
     ///
     /// A diatonic set of accidentals, including an empty one, gives a diatonic key with no mode;
-    /// any other set gives a custom key. The order of `accidentals` doesn't matter, and naturals
+    /// any other set gives a custom key. The order of `accidentals` doesn’t matter, and naturals
     /// may be given and are ignored.
     ///
     /// - Parameter accidentals:    The altered pitch classes of the signature (e.g.,
@@ -58,33 +85,6 @@ extension Key {
         } else {
             return nil
         }
-    }
-
-    // MARK: Public Type Methods
-
-    /// Returns a diatonic key from its number of fifths and its mode.
-    ///
-    /// - Parameter fifths: The number of sharps (when positive) or flats (when negative), from
-    ///                     −7 to +7.
-    /// - Parameter mode:   The mode, or `nil` if it isn't known.
-    ///
-    /// - Returns:  `nil` if `fifths` is outside −7…+7.
-    public static func diatonic(fifths: Int,
-                                mode: Mode?) -> Self? {
-        Diatonic(fifths: fifths,
-                 mode: mode).map { .diatonic($0) }
-    }
-
-    /// Returns a diatonic key from its tonic and mode.
-    ///
-    /// - Parameter tonic:  The tonic (e.g., `.fSharp` for F♯ minor).
-    /// - Parameter mode:   The mode.
-    ///
-    /// - Returns:  `nil` if the key’s signature would need more than seven sharps or flats.
-    public static func diatonic(tonic: PitchClass,
-                                mode: Mode) -> Self? {
-        Diatonic(tonic: tonic,
-                 mode: mode).map { .diatonic($0) }
     }
 
     // MARK: Public Instance Properties
@@ -115,7 +115,7 @@ extension Key {
         return diatonic.fifths
     }
 
-    /// The mode of a diatonic key, or `nil` if it isn't known or the key isn't diatonic.
+    /// The mode of a diatonic key, or `nil` if it isn’t known or the key isn’t diatonic.
     public var mode: Mode? {
         guard case let .diatonic(diatonic) = self
         else { return nil }
@@ -196,7 +196,7 @@ extension Key: Codable {
     ///
     /// - Parameter decoder:    The decoder to read from.
     ///
-    /// - Throws:   `DecodingError.dataCorruptedError` if the data doesn't describe a valid key,
+    /// - Throws:   `DecodingError.dataCorruptedError` if the data doesn’t describe a valid key,
     ///             or another `DecodingError` if the data is malformed.
     public init(from decoder: any Decoder) throws {
         if let container = try? decoder.singleValueContainer(),
@@ -273,7 +273,7 @@ extension Key: CustomStringConvertible {
 
     // MARK: Public Instance Properties
 
-    /// The full name of this key (e.g., `"F♯ minor"`, `"F♯ C♯ G♯"`, `"no accidentals"`,
+    /// The full name of this key (e.g., `"F♯ minor"`, `"F♯ C♯ G♯"`, `"(no accidentals)"`,
     /// `"B♭ F♯"`, `"Atonal"`).
     public var description: String {
         name(ascii: false)

@@ -152,7 +152,8 @@ extension Frequency: PitchProtocol {
     ///
     /// - Parameter pitch:  The target frequency.
     ///
-    /// - Returns:  The directed interval, containing the frequency ratio and direction.
+    /// - Returns:  The directed interval, containing the frequency ratio and direction; never
+    ///             `nil`.
     public func interval(to pitch: Self) -> DirectedInterval<Ratio>? {
         let val1 = numberValue
         let val2 = pitch.numberValue

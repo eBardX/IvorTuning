@@ -56,6 +56,18 @@ extension MeredithPitchSpellerTests {
     }
 
     @Test
+    func spell_belowA0_matchesHigherOctaves() {
+        // Below A0, morphetic pitches are negative; the spelling must still follow the octave.
+        let eMajor: [NoteNumber] = [64, 66, 68, 69, 71, 73, 75, 76]
+        let speller = MeredithPitchSpeller()
+        let high = speller.spell(eMajor)
+        let low = speller.spell(eMajor.map { NoteNumber(uintValue: $0.uintValue - 60).require() })
+
+        #expect(low.map(\.pitchClass) == high.map(\.pitchClass))
+        #expect(low.map(\.octave.intValue) == high.map { $0.octave.intValue - 5 })
+    }
+
+    @Test
     func spell_cMajorScale() {
         // C4 D4 E4 F4 G4 A4 B4 C5
         let result = MeredithPitchSpeller().spell([60, 62, 64, 65, 67, 69, 71, 72])
@@ -113,6 +125,25 @@ extension MeredithPitchSpellerTests {
         #expect(result[6].letter == .f)
         #expect(result[6].accidental == .sharp)
         #expect(result[6].octave.intValue == 5)
+    }
+
+    @Test
+    func spell_lowestKey_outOfRangeSpelling_fallsBackToDefault() {
+        // In C♯ major, MIDI note 0 would be B♯-2, below the lowest octave.
+        let cSharpMajor: [NoteNumber] = [1, 3, 5, 6, 8, 10, 0, 1]
+        let result = MeredithPitchSpeller().spell(cSharpMajor)
+
+        #expect(result[0] == "C#-1")
+        #expect(result[6] == "C-1")
+    }
+
+    @Test
+    func spell_lowestKeys_eachAlone() {
+        let speller = MeredithPitchSpeller()
+
+        #expect(speller.spell([0]) == ["C-1"])
+        #expect(speller.spell([20]) == ["G#0"])
+        #expect(speller.spell([21]) == ["A0"])
     }
 
     @Test

@@ -1,7 +1,7 @@
 // © 2025–2026 John Gary Pusey (see LICENSE.md)
 
-/// A tuning system defined by stacking a single generator interval (by default, a tempered
-/// perfect fifth) within an interval of equivalence (by default, an octave).
+/// A tuning system defined by stacking a single generator interval, a pure or narrowed perfect
+/// fifth, within an octave.
 ///
 /// Pythagorean tuning, meantone temperaments, and other fifth-based systems are all linear
 /// temperaments. They differ only in how much the generator is narrowed from 3:2. When
@@ -24,7 +24,8 @@ public struct LinearTemperament {
     /// Pythagorean tuning (pure fifth).
     ///
     /// - Parameter narrowingRatio: The ratio by which the pure perfect fifth (3:2) is
-    ///   narrowed. Defaults to `.unison` (no narrowing; Pythagorean tuning).
+    ///                             narrowed. Defaults to `.unison` (no narrowing;
+    ///                             Pythagorean tuning).
     public init(narrowingRatio: Ratio = .unison) {
         self.narrowingRatio = narrowingRatio
     }

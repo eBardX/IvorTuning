@@ -31,6 +31,15 @@ extension KeyboardToStandardPitchConverterTests {
     }
 
     @Test
+    func convert_degreeLayout_spellsByContext() throws {
+        let degrees = try KeyboardLayout(degrees: Array(0..<12))
+        let spelled = try KeyboardToStandardPitchConverter(keyboardLayout: degrees,
+                                                           tuningSystem: EqualTemperament.edo19)
+
+        #expect(spelled.convert(eMajor)[6] == "D#5")
+    }
+
+    @Test
     func convert_layoutSpelling_agreesWithAbsoluteToStandard() throws {
         // A split-key keyboard, with B♯ just below the next C.
         let layout = try KeyboardLayout(pitchClasses: [.c,
@@ -129,9 +138,9 @@ extension KeyboardToStandardPitchConverterTests {
     }
 
     @Test
-    func convert_layoutSpelling_isFixed() throws {
+    func convert_layoutSpelling_meantoneIsFixed() throws {
         let fixed = try KeyboardToStandardPitchConverter(keyboardLayout: .piano,
-                                                         tuningSystem: EqualTemperament.edo12)
+                                                         tuningSystem: LinearTemperament.quarterCommaMeantone)
 
         #expect(fixed.convert(63) == "Eb4")
         #expect(fixed.convert(eMajor)[6] == "Eb5")
@@ -178,32 +187,79 @@ extension KeyboardToStandardPitchConverterTests {
     }
 
     @Test
-    func convert_speller_winsOverLayoutSpelling() throws {
-        let spelled = try KeyboardToStandardPitchConverter(keyboardLayout: .piano,
-                                                           pitchSpeller: MeredithPitchSpeller())
+    func convert_rawLayout_spellsByContext() throws {
+        let raw = try KeyboardLayout(ratios: Fixtures.twelveETRatios,
+                                     equivalenceRatio: .octave,
+                                     referenceFrequency: 440)
+        let spelled = try KeyboardToStandardPitchConverter(keyboardLayout: raw)
 
         #expect(spelled.convert(eMajor)[6] == "D#5")
     }
 
     @Test
-    func convert_withLayoutAndSpeller_unmappedKeyIsNil() throws {
+    func convert_twelveEDOPitchClassLayout_spellsByContext() throws {
+        let spelled = try KeyboardToStandardPitchConverter(keyboardLayout: .piano,
+                                                           tuningSystem: EqualTemperament.edo12)
+
+        #expect(spelled.convert(63) == "Eb4")
+        #expect(spelled.convert(eMajor)[6] == "D#5")
+        #expect(spelled.convert(0) == "C-1")
+        #expect(spelled.convert(127) == "G9")
+    }
+
+    @Test
+    func convert_twelveEDOPitchClassLayout_unmappedKeyIsNil() throws {
         let layout = try KeyboardLayout(pitchClasses: [.c, nil, .d, nil, .e, .f, nil, .g, nil, .a, nil, .b])
         let spelled = try KeyboardToStandardPitchConverter(keyboardLayout: layout,
-                                                           pitchSpeller: MeredithPitchSpeller())
+                                                           tuningSystem: EqualTemperament.edo12)
 
         #expect(spelled.convert([60, 61, 62]) == ["C4", nil, "D4"])
     }
 
     @Test
     func equality() throws {
-        #expect(converter == KeyboardToStandardPitchConverter(pitchSpeller: MeredithPitchSpeller()))
         #expect(try converter == KeyboardToStandardPitchConverter(keyboardLayout: .piano,
-                                                                  pitchSpeller: MeredithPitchSpeller()))
-        #expect(converter != KeyboardToStandardPitchConverter(pitchSpeller: MeredithPitchSpeller(contextBefore: 5)))
+                                                                  tuningSystem: EqualTemperament.edo12))
+        #expect(try converter != KeyboardToStandardPitchConverter(keyboardLayout: .piano,
+                                                                  tuningSystem: LinearTemperament.quarterCommaMeantone))
     }
 
     @Test
-    func init_layoutSpeller_invalidLayoutForTuning_throws() throws {
+    func init_raw_patternedLayout_throwsRawLayoutRequired() {
+        #expect(throws: TuningError.invalidKeyboardLayout(.rawLayoutRequired)) {
+            try KeyboardToStandardPitchConverter(keyboardLayout: .piano)
+        }
+    }
+
+    @Test
+    func init_raw_wrongShape_throwsNotTwelveKeysPerOctave() throws {
+        let frequencies = try KeyboardLayout(frequencies: [Frequency?](repeating: 440, count: 128))
+        let tritave = try KeyboardLayout(ratios: Fixtures.twelveETRatios,
+                                         equivalenceRatio: .tritave,
+                                         referenceFrequency: 440)
+
+        for layout in [frequencies, tritave] {
+            #expect(throws: TuningError.invalidKeyboardLayout(.notTwelveKeysPerOctave)) {
+                try KeyboardToStandardPitchConverter(keyboardLayout: layout)
+            }
+        }
+    }
+
+    @Test
+    func init_tuned_degreeLayoutWrongShape_throwsNotTwelveKeysPerOctave() throws {
+        // 12 slots, but the period is a tritave.
+        let lambda = try KeyboardLayout(degrees: [0, nil, 2, 3, 4, 6, nil, 7, 9, 10, nil, 12])
+
+        for layout in [KeyboardLayout.bohlenPierce, lambda] {
+            #expect(throws: TuningError.invalidKeyboardLayout(.notTwelveKeysPerOctave)) {
+                try KeyboardToStandardPitchConverter(keyboardLayout: layout,
+                                                     tuningSystem: EqualTemperament.bohlenPierce)
+            }
+        }
+    }
+
+    @Test
+    func init_tuned_invalidLayoutForTuning_throws() throws {
         // C, D, C♯ pushes C♯ into the next octave, past the anchor.
         let misordered = try KeyboardLayout(pitchClasses: [.c, .d, .cSharp])
 
@@ -214,33 +270,22 @@ extension KeyboardToStandardPitchConverterTests {
     }
 
     @Test
-    func init_layoutSpeller_nonPitchClassLayout_throwsPitchClassLayoutRequired() {
-        #expect(throws: TuningError.invalidKeyboardLayout(.pitchClassLayoutRequired)) {
-            try KeyboardToStandardPitchConverter(keyboardLayout: .bohlenPierce,
-                                                 tuningSystem: EqualTemperament.bohlenPierce)
+    func init_tuned_rawLayout_throwsRawLayoutNotAllowed() throws {
+        let raw = try KeyboardLayout(ratios: Fixtures.twelveETRatios,
+                                     equivalenceRatio: .octave,
+                                     referenceFrequency: 440)
+
+        #expect(throws: TuningError.invalidKeyboardLayout(.rawLayoutNotAllowed)) {
+            try KeyboardToStandardPitchConverter(keyboardLayout: raw,
+                                                 tuningSystem: EqualTemperament.edo12)
         }
     }
 
     @Test
-    func init_layoutSpeller_unsupportedTuning_throws() {
+    func init_tuned_unsupportedTuning_throws() {
         #expect(throws: TuningError.unsupportedStandardConversion) {
             try KeyboardToStandardPitchConverter(keyboardLayout: .piano,
                                                  tuningSystem: EqualTemperament.bohlenPierce)
-        }
-    }
-
-    @Test
-    func init_speller_wrongShape_throwsNotTwelveKeysPerOctave() throws {
-        let frequencies = try KeyboardLayout(frequencies: [Frequency?](repeating: 440, count: 128))
-        let tritave = try KeyboardLayout(ratios: Fixtures.twelveETRatios,
-                                         equivalenceRatio: .tritave,
-                                         referenceFrequency: 440)
-
-        for layout in [KeyboardLayout.bohlenPierce, frequencies, tritave] {
-            #expect(throws: TuningError.invalidKeyboardLayout(.notTwelveKeysPerOctave)) {
-                try KeyboardToStandardPitchConverter(keyboardLayout: layout,
-                                                     pitchSpeller: MeredithPitchSpeller())
-            }
         }
     }
 }

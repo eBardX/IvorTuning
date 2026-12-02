@@ -6,9 +6,9 @@ extension Key {
 
     /// The mode of a diatonic key, apart from its tonic.
     ///
-    /// Ionian and aeolian aren't separate modes: ``init(name:)`` reads them as ``major`` and
+    /// Ionian and aeolian aren’t separate modes: ``init(name:)`` reads them as ``major`` and
     /// ``minor``.
-    public enum Mode: String, CaseIterable {
+    public enum Mode: String {
 
         /// The major mode (ionian).
         case major
@@ -46,7 +46,7 @@ extension Key.Mode {
     ///
     /// - Parameter name:   The mode name (e.g., `"Minor"`, `"dorian"`, `"aeolian"`).
     ///
-    /// - Returns:  `nil` if `name` isn't the name of a mode, including `"none"`.
+    /// - Returns:  `nil` if `name` isn’t the name of a mode, including `"none"`.
     public init?(name: String) {
         switch name.lowercased() {
         case "aeolian":
@@ -121,6 +121,11 @@ extension Key.Mode {
             5
         }
     }
+}
+
+// MARK: - CaseIterable
+
+extension Key.Mode: CaseIterable {
 }
 
 // MARK: - Codable

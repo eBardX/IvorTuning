@@ -4,8 +4,7 @@ extension Key {
 
     // MARK: Public Instance Methods
 
-    /// Returns this key inverted around a range of pitches, as
-    /// `NoteTable.invert(around:noteIDs:)` inverts pitches in standard notation.
+    /// Returns this key inverted around a range of pitches.
     ///
     /// An atonal key is unchanged. A diatonic key inverts its tonic and maps its mode, if any
     /// (see ``Diatonic/inverted(around:)-(ClosedRange<Pitch>)``). A custom key inverts its
@@ -21,8 +20,7 @@ extension Key {
                      custom: { $0.inverted(around: pitchRange) })
     }
 
-    /// Returns this key inverted around a range of MIDI note numbers, as
-    /// `NoteTable.invert(around:noteIDs:)` inverts pitches in keyboard notation.
+    /// Returns this key inverted around a range of MIDI note numbers.
     ///
     /// An atonal key is unchanged; a diatonic or custom key inverts as its payload does. This
     /// assumes 12 keys to the octave.

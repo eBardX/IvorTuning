@@ -96,7 +96,7 @@ extension JustIntonation: TuningSystem {
 
     /// Returns the frequency ratio of the given scale degree above the tonic.
     ///
-    /// Degree `d` is `ratios[d]`, for `d` in `0..<(ratios.count − 1)`: degree 0 is the tonic,
+    /// Degree `d` is `ratios[d]`, for `d` in `0..<(ratios.count - 1)`: degree 0 is the tonic,
     /// and the interval of equivalence (the last element of ``ratios``) is not a degree.
     ///
     /// - Parameter degree: The degree, counted from 0 (the tonic).

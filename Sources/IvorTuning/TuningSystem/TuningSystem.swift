@@ -21,7 +21,7 @@ public protocol TuningSystem: Equatable,
     /// Degrees are numbered `0..<n`, where `n` is the number of degrees in one period (one
     /// ``equivalenceRatio``). Degree 0 is the unison, and degrees ascend in sound, so
     /// `ratio(forDegree: d + 1)` is greater than `ratio(forDegree: d)` for every `d` in
-    /// `0..<n − 1`. There is no folding by periods: any degree outside `0..<n` returns `nil`.
+    /// `0..<n - 1`. There is no folding by periods: any degree outside `0..<n` returns `nil`.
     ///
     /// Returns `nil` for every degree if this tuning system has no finite set of degrees (for
     /// example, a linear temperament, whose chain of fifths is open).
@@ -50,7 +50,7 @@ public protocol TuningSystem: Equatable,
     ///
     /// - Parameter standard: The reference pitch and its associated frequency.
     ///
-    /// - Returns: A 35-entry dictionary, or `nil` if standard notation is not supported.
+    /// - Returns:  A 35-entry dictionary, or `nil` if standard notation is not supported.
     func standardConversion(for standard: PitchStandard) -> [PitchClass: DirectedInterval<Ratio>]?
 }
 

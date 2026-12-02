@@ -54,8 +54,6 @@ extension KeyboardLayoutProblemTests {
                 == "no key is mapped")
         #expect(KeyboardLayout.Problem.notTwelveKeysPerOctave.message
                 == "layout does not have 12 keys per octave")
-        #expect(KeyboardLayout.Problem.pitchClassLayoutRequired.message
-                == "a pitch-class layout is required without a pitch speller")
         #expect(KeyboardLayout.Problem.rawLayoutNotAllowed.message
                 == "a raw layout cannot be used with a tuning system and pitch standard")
         #expect(KeyboardLayout.Problem.rawLayoutRequired.message

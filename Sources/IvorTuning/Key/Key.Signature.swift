@@ -5,18 +5,18 @@ extension Key {
     // MARK: Public Nested Types
 
     /// A custom key signature: one alteration per letter, each flat, natural or sharp, whose
-    /// seven pitch classes don't form a diatonic collection.
+    /// seven pitch classes don’t form a diatonic collection.
     ///
     /// A custom signature can be mixed (`{B♭, F♯}`), partial (`{F♯, G♯}`) or otherwise unusual.
     /// The 15 diatonic signatures, including the one with no sharps or flats, are never custom:
-    /// they're diatonic keys (see ``Key/Diatonic``). So a custom signature is never empty.
+    /// they’re diatonic keys (see ``Key/Diatonic``). So a custom signature is never empty.
     ///
-    /// A custom signature is a set: the order in which its accidentals were written doesn't
+    /// A custom signature is a set: the order in which its accidentals were written doesn’t
     /// matter, so `{F♯, G♯}` and `{G♯, F♯}` are equal. Its ``accidentals`` are given in a
     /// canonical order. Enharmonic duplicates such as `{A♯, B♭}` are allowed, since they alter
     /// different letters.
     ///
-    /// Double sharps and flats, microtonal alterations and placement by octave can't be
+    /// Double sharps and flats, microtonal alterations and placement by octave can’t be
     /// represented.
     public struct Signature {
 
@@ -32,7 +32,7 @@ extension Key {
 
         /// Creates a custom signature from its altered pitch classes.
         ///
-        /// The order of `accidentals` doesn't matter. Any letter not mentioned is natural; a
+        /// The order of `accidentals` doesn’t matter. Any letter not mentioned is natural; a
         /// natural pitch class may be given explicitly, and says the same.
         ///
         /// - Parameter accidentals:    The altered pitch classes of the signature (e.g.,
@@ -149,7 +149,7 @@ extension Key.Signature: Codable {
     ///
     /// - Parameter decoder:    The decoder to read from.
     ///
-    /// - Throws:   `DecodingError.dataCorruptedError` if the decoded pitch classes don't form a
+    /// - Throws:   `DecodingError.dataCorruptedError` if the decoded pitch classes don’t form a
     ///             valid custom signature, including when they form a diatonic one.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()

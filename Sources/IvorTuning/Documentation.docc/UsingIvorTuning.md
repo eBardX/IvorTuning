@@ -118,12 +118,12 @@ There is one converter for each direction:
  standard      | keyboard      | ``StandardToKeyboardPitchConverter``          | Tuning system, pitch standard, layout
  absolute      | keyboard      | ``AbsoluteToKeyboardPitchConverter``          | Layout (plus tuning system and pitch standard, unless the layout is raw)
  keyboard      | absolute      | ``KeyboardToAbsolutePitchConverter``          | Layout (plus tuning system and pitch standard, unless the layout is raw)
- keyboard      | standard      | ``KeyboardToStandardPitchConverter``          | Layout, plus a speller or the layout’s own spelling
- absolute      | standard      | ``AbsoluteToStandardPitchConverter``          | Layout, plus a speller or the layout’s own spelling
+ keyboard      | standard      | ``KeyboardToStandardPitchConverter``          | Layout (plus tuning system, unless the layout is raw)
+ absolute      | standard      | ``AbsoluteToStandardPitchConverter``          | Layout (plus tuning system and pitch standard, unless the layout is raw)
 
 Every converter except the first has a non-throwing `init()` for the usual
 12-tone equal-tempered piano at A4 = 440 Hz; the two spelling converters’
-defaults spell with a ``MeredithPitchSpeller``. The other initializers throw a
+defaults spell by context (see Spelling, below). The other initializers throw a
 ``TuningError`` if the configuration can’t work — a tuning system without
 standard notation where one is needed, or a layout that is invalid in the
 given tuning — so `convert(_:)` never fails because of the configuration.
@@ -262,33 +262,36 @@ strict.convert(445)     // nil: about 20¢ away
 
 ## Spelling
 
-Converting to `standard` needs a spelling for each key. There are two ways to
-get one:
+Converting to `standard` needs a spelling for each key. The two spelling
+converters choose how to spell from the layout and the tuning system; there is
+nothing to configure:
 
-- **A ``PitchSpeller``** spells a passage of note numbers in context.
-  ``MeredithPitchSpeller`` implements Meredith’s PS13S1 algorithm: each note
-  gets the spelling its surrounding notes most strongly imply. Its context
-  windows default to 10 notes before and 42 after, and a lone note gets the
-  default spelling — naturals, and B♭, C♯, E♭, F♯, and G♯. It assumes 12-tone
-  equal temperament.
-- **A pitch-class layout’s own spelling.** Without a speller, the spelling
-  converters spell each key as the layout names it — on a 12-key meantone
-  keyboard, the black key between G and A *is* G♯ — in the octave the
-  placement rule gave it. That spelling is fixed: ``KeyboardLayout/piano``
-  always spells key 63 as E♭4. Because placement depends on how the spellings
-  sound, ``KeyboardToStandardPitchConverter/init(keyboardLayout:tuningSystem:)``
-  takes a tuning system even though it produces no frequencies.
-
-A speller wins when one is given. A speller may be used only with a layout of
-the shape it assumes — 12 keys per octave — and otherwise the initializer
-throws ``KeyboardLayout/Problem/notTwelveKeysPerOctave``; a degree or raw
-layout without a speller throws
-``KeyboardLayout/Problem/pitchClassLayoutRequired``.
+- **By the layout,** when the tuning system tells enharmonics apart. A
+  pitch-class layout in a meantone, Pythagorean tuning, or 19- or 31-EDO names
+  the pitches the instrument has — on a 12-key meantone keyboard, the black key
+  between G and A *is* G♯ — so each key is spelled as the layout names it, in
+  the octave the placement rule gave it. That spelling is fixed:
+  ``KeyboardLayout/piano`` in quarter-comma meantone always spells key 63 as
+  E♭4. A pitch-class layout without 12 slots per octave is always spelled this
+  way. Because placement depends on how the spellings sound,
+  ``KeyboardToStandardPitchConverter/init(keyboardLayout:tuningSystem:)`` takes
+  a tuning system even though it produces no frequencies.
+- **By context,** otherwise: a pitch-class layout in 12-tone equal temperament
+  or a well temperament, where enharmonic spellings sound the same, and every
+  degree or raw layout. Each key gets the spelling its surrounding notes most
+  strongly imply, using Meredith’s PS13S1 algorithm, and then any passage
+  spelled one enharmonic step away from its neighbors (C→B♯ throughout, say)
+  is moved back. A lone note gets the default spelling — naturals, and B♭, C♯,
+  E♭, F♯, and G♯. Context-aware spelling treats every key as a 12-tone equal
+  temperament pitch, so it needs a layout with 12 keys per octave; otherwise
+  the initializer throws ``KeyboardLayout/Problem/notTwelveKeysPerOctave``.
 
 ```swift
-let speller = KeyboardToStandardPitchConverter()    // Meredith, on a piano
+let converter = KeyboardToStandardPitchConverter()    // by context, on a piano
 
-speller.convert([60, 63, 67, 70])       // C4, E♭4, G4, B♭4
+converter.convert([60, 63, 67, 70])     // C4, E♭4, G4, B♭4
+converter.convert([64, 66, 68, 69, 71, 73, 75, 76])
+// E4, F♯4, G♯4, A4, B4, C♯5, D♯5, E5
 ```
 
 ## Worked examples

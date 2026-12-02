@@ -2,36 +2,31 @@
 
 private import XestiTools
 
-/// A pitch speller that applies the PS13S1 algorithm from Meredith (2006).
-///
-/// PS13S1 assigns each note the pitch name most strongly implied by the local
-/// tonal context, modeled as the frequency distribution of chromas within a
-/// sliding window surrounding each note.
-public struct MeredithPitchSpeller {
+// A pitch speller that applies the PS13S1 algorithm from Meredith (2006).
+//
+// PS13S1 assigns each note the pitch name most strongly implied by the local tonal context,
+// modeled as the frequency distribution of chromas within a sliding window surrounding each note.
+// It works on chroma mod 12, so it spells every key as a 12-TET pitch. `PitchSpelling` uses it,
+// with the default window, for context-aware spelling.
+internal struct MeredithPitchSpeller {
 
-    // MARK: Public Initializers
+    // MARK: Internal Initializers
 
-    /// Creates a pitch speller with the given context window sizes.
-    ///
-    /// - Parameter contextBefore:  The number of preceding notes to include in
-    ///                             the context window for each note. Defaults to
-    ///                             the paper’s recommended value of 10.
-    /// - Parameter contextAfter:   The number of following notes to include in
-    ///                             the context window for each note. Defaults to
-    ///                             the paper’s recommended value of 42.
-    public init(contextBefore: Int = 10,
-                contextAfter: Int = 42) {
+    // `contextBefore` and `contextAfter` are the numbers of preceding and following notes in each
+    // note’s context window. The defaults are the paper’s recommended values.
+    internal init(contextBefore: Int = 10,
+                  contextAfter: Int = 42) {
         self.contextAfter = contextAfter
         self.contextBefore = contextBefore
     }
 
-    // MARK: Public Instance Properties
+    // MARK: Internal Instance Properties
 
-    /// The number of following notes included in the context window.
-    public let contextAfter: Int
+    // The number of following notes included in the context window.
+    internal let contextAfter: Int
 
-    /// The number of preceding notes included in the context window.
-    public let contextBefore: Int
+    // The number of preceding notes included in the context window.
+    internal let contextBefore: Int
 
     // MARK: Private Type Aliases
 
@@ -45,9 +40,9 @@ public struct MeredithPitchSpeller {
 
 extension MeredithPitchSpeller: PitchSpeller {
 
-    // MARK: Public Instance Methods
+    // MARK: Internal Instance Methods
 
-    public func spell(_ noteNumbers: [NoteNumber]) -> [Pitch] {
+    internal func spell(_ noteNumbers: [NoteNumber]) -> [Pitch] {
         _applyPS13S1(to: noteNumbers.map { Int($0.uintValue) - 21 })
     }
 
@@ -191,27 +186,34 @@ extension MeredithPitchSpeller: PitchSpeller {
     private func _computePitches(_ pitches: [ChromaticPitch],
                                  _ morpheticPitches: [MorpheticPitch]) -> [Pitch] {
         (0..<pitches.count).map {
+            // A spelling whose octave is out of range, such as B♯-2 for MIDI note 0, falls back
+            // to the default spelling, which always fits.
             _pitchFrom(chromatic: pitches[$0],
                        morphetic: morpheticPitches[$0])
+                ?? _pitchFrom(chromatic: pitches[$0],
+                              morphetic: _computeMorpheticPitches([pitches[$0]],
+                                                                  [Self.defaultChromaToMorph[pitches[$0].modulo(12)]])[0]).require()
         }
     }
 
     private func _pitchFrom(chromatic chromaticPitch: ChromaticPitch,
-                            morphetic morpheticPitch: MorpheticPitch) -> Pitch {
+                            morphetic morpheticPitch: MorpheticPitch) -> Pitch? {
         let morph = morpheticPitch.modulo(7)
-        let displacement = chromaticPitch - (12 * (morpheticPitch / 7)) - Self.naturalChromas[morph]
+
+        // Floored, not truncated: below A0, morphetic pitches are negative.
+        let morphOctave = (morpheticPitch - morph) / 7
+        let displacement = chromaticPitch - (12 * morphOctave) - Self.naturalChromas[morph]
 
         let accidental = Self.accidentalByDisplacement[displacement]
             .require(hint: "Unexpected PS13S1 displacement: \(displacement)")
 
-        var octave = morpheticPitch / 7
+        // Morphetic octaves start at A; standard octaves start at C.
+        let octave = morph > 1 ? morphOctave + 1 : morphOctave
 
-        if morph > 1 {
-            octave += 1
+        return Pitch.Octave(intValue: octave).map {
+            Pitch(pitchClass: PitchClass(letter: Self.letters[morph],
+                                         accidental: accidental),
+                  octave: $0)
         }
-
-        return Pitch(pitchClass: PitchClass(letter: Self.letters[morph],
-                                            accidental: accidental),
-                     octave: Pitch.Octave(intValue: octave).require())
     }
 }

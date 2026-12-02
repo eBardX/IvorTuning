@@ -89,6 +89,9 @@ extension Ratio {
 
     /// Returns this ratio divided by the given factor.
     ///
+    /// The interval is divided, not the number: the result is this ratio raised to the power
+    /// `1 / factor`, so the octave divided by 12 is the 12-tone equal-tempered semitone.
+    ///
     /// - Parameter factor: The factor to divide by.
     ///
     /// - Returns:  The resulting ratio, or `nil` if the result is less than 1.
@@ -97,6 +100,9 @@ extension Ratio {
     }
 
     /// Returns this ratio multiplied by the given factor.
+    ///
+    /// The interval is multiplied, not the number: the result is this ratio raised to the power
+    /// `factor`, so the octave multiplied by 2 is the double octave (4:1).
     ///
     /// - Parameter factor: The factor to multiply by.
     ///

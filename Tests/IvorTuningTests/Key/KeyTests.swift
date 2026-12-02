@@ -41,18 +41,10 @@ extension KeyTests {
 
     @Test
     func codable_encoding() throws {
-        let encoder = JSONEncoder()
-
-        encoder.outputFormatting = .sortedKeys
-
-        func json(_ key: Key?) throws -> String? {
-            try String(bytes: encoder.encode(#require(key)), encoding: .utf8)
-        }
-
-        #expect(try json(.atonal) == #""atonal""#)
-        #expect(try json(.diatonic(fifths: 3, mode: .minor)) == #"{"fifths":3,"mode":"minor"}"#)
-        #expect(try json(.diatonic(fifths: 3, mode: nil)) == #"{"fifths":3}"#)
-        #expect(try json(Key(accidentals: [PitchClass.fSharp, .bFlat])) == #"{"custom":["B♭","F♯"]}"#)
+        #expect(try sortedKeysJSON(Key.atonal) == #""atonal""#)
+        #expect(try sortedKeysJSON(Key.diatonic(fifths: 3, mode: .minor)) == #"{"fifths":3,"mode":"minor"}"#)
+        #expect(try sortedKeysJSON(Key.diatonic(fifths: 3, mode: nil)) == #"{"fifths":3}"#)
+        #expect(try sortedKeysJSON(Key(accidentals: [PitchClass.fSharp, .bFlat])) == #"{"custom":["B♭","F♯"]}"#)
     }
 
     @Test

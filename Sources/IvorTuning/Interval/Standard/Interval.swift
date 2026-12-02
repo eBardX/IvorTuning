@@ -232,18 +232,6 @@ extension Interval: Codable {
     }
 }
 
-// MARK: - CustomStringConvertible
-
-extension Interval: CustomStringConvertible {
-
-    // MARK: Public Instance Properties
-
-    /// The string representation of this interval (e.g., `"P5"`, `"m3"`).
-    public var description: String {
-        quality.description + size.description
-    }
-}
-
 // MARK: - Comparable
 
 extension Interval: Comparable {
@@ -264,6 +252,18 @@ extension Interval: Comparable {
     public static func < (lhs: Self,
                           rhs: Self) -> Bool {
         (lhs.size.intValue, lhs.quality.rank) < (rhs.size.intValue, rhs.quality.rank)
+    }
+}
+
+// MARK: - CustomStringConvertible
+
+extension Interval: CustomStringConvertible {
+
+    // MARK: Public Instance Properties
+
+    /// The string representation of this interval (e.g., `"P5"`, `"m3"`).
+    public var description: String {
+        quality.description + size.description
     }
 }
 

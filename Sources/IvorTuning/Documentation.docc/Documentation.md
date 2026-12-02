@@ -96,12 +96,6 @@ tuning systems, conversion between notations, keyboard layouts, and spelling.
 - ``KeyboardLayout``
 - ``KeyMatching``
 
-### Spelling
-
-- ``PitchSpeller``
-- ``MeredithPitchSpeller``
-- ``KeyboardLayoutSpeller``
-
 ### Errors
 
 - ``TuningError``

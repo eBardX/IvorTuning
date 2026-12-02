@@ -1,5 +1,6 @@
 // © 2025–2026 John Gary Pusey (see LICENSE.md)
 
+import Foundation
 @testable import IvorTuning
 import Testing
 import XestiNumbers
@@ -7,6 +8,17 @@ import XestiTools
 
 typealias IntervalResult = (interval: Interval, direction: PitchDirection)
 typealias RatioResult = (interval: Ratio, direction: PitchDirection)
+
+// A directed interval ascending by the given interval.
+func ascending<I: IntervalProtocol>(_ interval: I) -> DirectedInterval<I> {
+    DirectedInterval(interval: interval,
+                     direction: .ascending)
+}
+
+// The given key formatted with ASCII accidentals.
+func asciiFormatted(_ key: Key?) -> String? {
+    key.map { String($0.formatted(Key.FormatStyle(ascii: true)).characters) }
+}
 
 func assertEqual(_ freq1: Frequency?,
                  _ freq2: Frequency,
@@ -108,6 +120,19 @@ func convertGenerically<C: PitchConverter>(_ converter: C,
     converter.convert(pitches)
 }
 
+// A directed interval descending by the given interval.
+func descending<I: IntervalProtocol>(_ interval: I) -> DirectedInterval<I> {
+    DirectedInterval(interval: interval,
+                     direction: .descending)
+}
+
+// The diatonic key with the given number of fifths and mode, if any.
+func diatonicKey(_ fifths: Int,
+                 _ mode: Key.Mode? = nil) -> Key? {
+    Key.diatonic(fifths: fifths,
+                 mode: mode)
+}
+
 // Checks the documented contract of `ratio(forDegree:)`: degrees are `0..<count`, degree 0 is the
 // unison, degrees ascend strictly within one period, and every other degree returns `nil`.
 func expectDegreeContract(_ system: some TuningSystem,
@@ -160,12 +185,52 @@ func frequency(of pitchClass: PitchClass,
     return try #require(frequency.transposed(by: octave))
 }
 
+// A directed distance of the given number of key steps: ascending when positive, descending when
+// negative.
+func keySteps(_ count: Int) -> DirectedInterval<NoteDistance> {
+    let distance = NoteDistance(uintValue: UInt(abs(count)))!     // swiftlint:disable:this force_unwrapping
+    let direction: PitchDirection = switch count.signum() {
+    case 1:
+        .ascending
+
+    case -1:
+        .descending
+
+    default:
+        .same
+    }
+
+    return DirectedInterval(interval: distance,
+                            direction: direction)
+}
+
 func makeKeyboardMap(_ layout: KeyboardLayout,
                      _ tuningSystem: some TuningSystem = EqualTemperament.edo12,
                      _ pitchStandard: PitchStandard = .a440) throws -> KeyboardMap {
     try KeyboardMap(keyboardLayout: layout,
                     tuningSystem: tuningSystem,
                     pitchStandard: pitchStandard)
+}
+
+func makePitchSpelling(_ keyboardLayout: KeyboardLayout,
+                       _ tuningSystem: some TuningSystem) throws -> PitchSpelling {
+    let keyboardMap = try KeyboardMap(keyboardLayout: keyboardLayout,
+                                      tuningSystem: tuningSystem,
+                                      pitchStandard: .a440)
+
+    return try PitchSpelling(keyboardLayout: keyboardLayout,
+                             keyboardMap: keyboardMap,
+                             tuningSystem: tuningSystem)
+}
+
+// The JSON encoding of the given value, with sorted keys.
+func sortedKeysJSON(_ value: (some Encodable)?) throws -> String? {
+    let encoder = JSONEncoder()
+
+    encoder.outputFormatting = .sortedKeys
+
+    return try String(bytes: encoder.encode(#require(value)),
+                      encoding: .utf8)
 }
 
 private let epsilon = Number(0.000001)

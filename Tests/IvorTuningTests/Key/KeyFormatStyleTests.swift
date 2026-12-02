@@ -38,17 +38,11 @@ extension KeyFormatStyleTests {
 
     @Test
     func formatted_ascii() {
-        let style = Key.FormatStyle(ascii: true)
-
-        func name(_ key: Key?) -> String? {
-            key.map { String($0.formatted(style).characters) }
-        }
-
-        #expect(name(.diatonic(tonic: .fSharp, mode: .minor)) == "F# minor")
-        #expect(name(.diatonic(fifths: -2, mode: nil)) == "Bb Eb")
-        #expect(name(.diatonic(fifths: 0, mode: nil)) == "(no accidentals)")
-        #expect(name(Key(accidentals: [PitchClass.fSharp, .bFlat])) == "Bb F#")
-        #expect(name(.atonal) == "Atonal")
+        #expect(asciiFormatted(.diatonic(tonic: .fSharp, mode: .minor)) == "F# minor")
+        #expect(asciiFormatted(.diatonic(fifths: -2, mode: nil)) == "Bb Eb")
+        #expect(asciiFormatted(.diatonic(fifths: 0, mode: nil)) == "(no accidentals)")
+        #expect(asciiFormatted(Key(accidentals: [PitchClass.fSharp, .bFlat])) == "Bb F#")
+        #expect(asciiFormatted(.atonal) == "Atonal")
     }
 
     @Test

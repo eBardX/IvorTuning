@@ -38,7 +38,6 @@ extension AbsoluteToStandardPitchConverterTests {
     func convert_keyMatchingWithin() throws {
         let strict = try AbsoluteToStandardPitchConverter(keyboardLayout: .piano,
                                                           tuningSystem: EqualTemperament.edo12,
-                                                          pitchSpeller: MeredithPitchSpeller(),
                                                           keyMatching: .within(Ratio(cents: 5)))
 
         #expect(strict.convert(440) == "A4")
@@ -95,12 +94,11 @@ extension AbsoluteToStandardPitchConverterTests {
     }
 
     @Test
-    func convert_rawLayoutWithSpeller() throws {
+    func convert_rawLayout_spellsByContext() throws {
         let raw = try KeyboardLayout(ratios: Fixtures.twelveETRatios,
                                      equivalenceRatio: .octave,
                                      referenceFrequency: 440)
-        let spelled = try AbsoluteToStandardPitchConverter(keyboardLayout: raw,
-                                                           pitchSpeller: MeredithPitchSpeller())
+        let spelled = try AbsoluteToStandardPitchConverter(keyboardLayout: raw)
 
         #expect(spelled.convert(eMajor)[6] == "D#5")
     }
@@ -108,12 +106,38 @@ extension AbsoluteToStandardPitchConverterTests {
     @Test
     func equality() throws {
         #expect(try converter == AbsoluteToStandardPitchConverter(keyboardLayout: .piano,
-                                                                  tuningSystem: EqualTemperament.edo12,
-                                                                  pitchSpeller: MeredithPitchSpeller()))
+                                                                  tuningSystem: EqualTemperament.edo12))
         #expect(try converter != AbsoluteToStandardPitchConverter(keyboardLayout: .piano,
                                                                   tuningSystem: EqualTemperament.edo12,
-                                                                  pitchStandard: .a415,
-                                                                  pitchSpeller: MeredithPitchSpeller()))
+                                                                  pitchStandard: .a415))
+    }
+
+    @Test
+    func init_full_bohlenPierceDegrees_throwsNotTwelveKeysPerOctave() {
+        #expect(throws: TuningError.invalidKeyboardLayout(.notTwelveKeysPerOctave)) {
+            try AbsoluteToStandardPitchConverter(keyboardLayout: .bohlenPierce,
+                                                 tuningSystem: EqualTemperament.bohlenPierce)
+        }
+    }
+
+    @Test
+    func init_full_degreeLayoutWithTwelveKeys_succeeds() throws {
+        let degrees = try KeyboardLayout(degrees: Array(0..<12))
+        let spelled = try AbsoluteToStandardPitchConverter(keyboardLayout: degrees,
+                                                           tuningSystem: EqualTemperament.edo12)
+
+        #expect(spelled.convert(440) == "A4")
+    }
+
+    @Test
+    func init_full_lambda_throwsNotTwelveKeysPerOctave() throws {
+        // 12 slots, but the period is a tritave.
+        let lambda = try KeyboardLayout(degrees: [0, nil, 2, 3, 4, 6, nil, 7, 9, 10, nil, 12])
+
+        #expect(throws: TuningError.invalidKeyboardLayout(.notTwelveKeysPerOctave)) {
+            try AbsoluteToStandardPitchConverter(keyboardLayout: lambda,
+                                                 tuningSystem: EqualTemperament.bohlenPierce)
+        }
     }
 
     @Test
@@ -124,16 +148,7 @@ extension AbsoluteToStandardPitchConverterTests {
 
         #expect(throws: TuningError.invalidKeyboardLayout(.rawLayoutNotAllowed)) {
             try AbsoluteToStandardPitchConverter(keyboardLayout: raw,
-                                                 tuningSystem: EqualTemperament.edo12,
-                                                 pitchSpeller: MeredithPitchSpeller())
-        }
-    }
-
-    @Test
-    func init_layoutSpeller_degreeLayout_throwsPitchClassLayoutRequired() {
-        #expect(throws: TuningError.invalidKeyboardLayout(.pitchClassLayoutRequired)) {
-            try AbsoluteToStandardPitchConverter(keyboardLayout: .bohlenPierce,
-                                                 tuningSystem: EqualTemperament.bohlenPierce)
+                                                 tuningSystem: EqualTemperament.edo12)
         }
     }
 
@@ -142,38 +157,14 @@ extension AbsoluteToStandardPitchConverterTests {
         let frequencies = try KeyboardLayout(frequencies: [Frequency?](repeating: 440, count: 128))
 
         #expect(throws: TuningError.invalidKeyboardLayout(.notTwelveKeysPerOctave)) {
-            try AbsoluteToStandardPitchConverter(keyboardLayout: frequencies,
-                                                 pitchSpeller: MeredithPitchSpeller())
+            try AbsoluteToStandardPitchConverter(keyboardLayout: frequencies)
         }
     }
 
     @Test
     func init_short_patternedLayout_throwsRawLayoutRequired() {
         #expect(throws: TuningError.invalidKeyboardLayout(.rawLayoutRequired)) {
-            try AbsoluteToStandardPitchConverter(keyboardLayout: .piano,
-                                                 pitchSpeller: MeredithPitchSpeller())
-        }
-    }
-
-    @Test
-    func init_speller_degreeLayoutWithTwelveKeys_succeeds() throws {
-        let degrees = try KeyboardLayout(degrees: Array(0..<12))
-        let spelled = try AbsoluteToStandardPitchConverter(keyboardLayout: degrees,
-                                                           tuningSystem: EqualTemperament.edo12,
-                                                           pitchSpeller: MeredithPitchSpeller())
-
-        #expect(spelled.convert(440) == "A4")
-    }
-
-    @Test
-    func init_speller_lambda_throwsNotTwelveKeysPerOctave() throws {
-        // 12 slots, but the period is a tritave.
-        let lambda = try KeyboardLayout(degrees: [0, nil, 2, 3, 4, 6, nil, 7, 9, 10, nil, 12])
-
-        #expect(throws: TuningError.invalidKeyboardLayout(.notTwelveKeysPerOctave)) {
-            try AbsoluteToStandardPitchConverter(keyboardLayout: lambda,
-                                                 tuningSystem: EqualTemperament.bohlenPierce,
-                                                 pitchSpeller: MeredithPitchSpeller())
+            try AbsoluteToStandardPitchConverter(keyboardLayout: .piano)
         }
     }
 }

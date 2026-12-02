@@ -9,7 +9,7 @@ extension TuningSystem where Self == WellTemperament {
     /// Kellner (Herbert Anton Kellner, 1977).
     ///
     /// Five fifths — C→G, G→D, D→A, A→E, and B→F♯ — are each narrowed by ⅕ of the
-    /// Pythagorean comma, equal to ⁵√(2¹⁴/3⁷) ≈ 697.654 cents. The remaining seven
+    /// Pythagorean comma, equal to ⁵√(2¹⁴/3⁷) ≈ 697.263 cents. The remaining seven
     /// fifths are pure (3:2). The circle closes exactly.
     ///
     /// Proposed by Kellner as a reconstruction of Bach’s own tuning, published in
@@ -23,7 +23,7 @@ extension TuningSystem where Self == WellTemperament {
     ///
     /// Two fifths — D→A and A→E — are each narrowed by ½ of the syntonic comma, equal to
     /// √(20/9) ≈ 691.202 cents. One fifth — F♯→C♯ — is narrowed by one schisma
-    /// (32805:32768), equal to 16384:10935 ≈ 699.977 cents. The remaining nine fifths are
+    /// (32805:32768), equal to 16384:10935 ≈ 700.001 cents. The remaining nine fifths are
     /// pure (3:2). The circle closes exactly because one syntonic comma times one schisma
     /// equals one Pythagorean comma.
     ///
@@ -37,7 +37,7 @@ extension TuningSystem where Self == WellTemperament {
     ///
     /// Four fifths — C→G, G→D, D→A, and A→E — are each narrowed by ¼ of the syntonic
     /// comma, equal to ⁴√5 ≈ 696.578 cents. One fifth — F♯→C♯ — is narrowed by one
-    /// schisma (32805:32768), equal to 16384:10935 ≈ 699.977 cents. The remaining seven
+    /// schisma (32805:32768), equal to 16384:10935 ≈ 700.001 cents. The remaining seven
     /// fifths are pure (3:2). The circle closes exactly because one syntonic comma times
     /// one schisma equals one Pythagorean comma.
     ///
@@ -84,7 +84,7 @@ extension TuningSystem where Self == WellTemperament {
     /// 3×(1/6) + 6×(1/12) = 1 Pythagorean comma.
     ///
     /// From *Sectio Canonis Harmonici* (Königsberg, 1724). Differs from ``neidhardtII``
-    /// only in the placement of the sixth-comma group on the flat side: E♭→B♭ is tempered
+    /// only in the placement of the twelfth-comma group on the flat side: E♭→B♭ is tempered
     /// here where it is pure in Neidhardt II, and F→C is pure here where it is tempered
     /// in Neidhardt II.
     public static var neidhardtIII: WellTemperament {
@@ -117,7 +117,7 @@ extension TuningSystem where Self == WellTemperament {
     /// Four fifths — C→G, G→D, D→A, and A→E — are each narrowed by 3/16 of the syntonic
     /// comma, equal to (3/2)·(80/81)^(3/16) ≈ 697.923 cents. Four more fifths — E→B,
     /// B→F♯, B♭→F, and F→C — are each narrowed by (¼ PC − 3/16 SC) ≈ 1.833 cents,
-    /// equal to (3/2)·(81/80)^(3/16)·(2¹⁹/3¹²)^(−1/4) ≈ 700.122 cents. The remaining
+    /// equal to (3/2)·(81/80)^(3/16)·(2¹⁹/3¹²)^(1/4) ≈ 700.122 cents. The remaining
     /// four fifths are pure (3:2). The circle closes exactly.
     ///
     /// Published in *Philosophical Transactions of the Royal Society* 90 (1800).

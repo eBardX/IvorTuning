@@ -4,8 +4,7 @@ extension Key.Signature {
 
     // MARK: Public Instance Methods
 
-    /// Returns this signature inverted around a range of pitches, as
-    /// `NoteTable.invert(around:noteIDs:)` inverts pitches in standard notation.
+    /// Returns this signature inverted around a range of pitches.
     ///
     /// Each of the signature’s seven pitch classes is reflected, so the result is exact and the
     /// lowest pitch of the range becomes the highest. If the exact result needs a double sharp
@@ -22,8 +21,7 @@ extension Key.Signature {
                                               around: pitchRange))
     }
 
-    /// Returns this signature inverted around a range of MIDI note numbers, as
-    /// `NoteTable.invert(around:noteIDs:)` inverts pitches in keyboard notation.
+    /// Returns this signature inverted around a range of MIDI note numbers.
     ///
     /// The signature is reflected around C, then transposed up by the key steps the range’s
     /// bounds add up to, as transposing by key steps does. This assumes 12 keys to the octave.

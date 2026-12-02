@@ -9,7 +9,7 @@ extension Key {
     ///
     /// A diatonic signature’s seven pitch classes form a diatonic collection: seven adjacent
     /// places on the line of fifths. The mode, when known, picks the tonic from that collection.
-    /// With no mode the signature is known but the tonic isn't: one sharp with no mode is
+    /// With no mode the signature is known but the tonic isn’t: one sharp with no mode is
     /// neither G major nor E minor.
     ///
     /// A diatonic key’s signature always follows convention. A signature written any other way,
@@ -22,7 +22,7 @@ extension Key {
         ///
         /// - Parameter fifths: The number of sharps (when positive) or flats (when negative),
         ///                     from −7 to +7.
-        /// - Parameter mode:   The mode, or `nil` if it isn't known.
+        /// - Parameter mode:   The mode, or `nil` if it isn’t known.
         ///
         /// - Returns:  `nil` if `fifths` is outside −7…+7.
         public init?(fifths: Int,
@@ -53,7 +53,7 @@ extension Key {
         /// signature, from −7 to +7.
         public let fifths: Int
 
-        /// The mode of this key, or `nil` if it isn't known.
+        /// The mode of this key, or `nil` if it isn’t known.
         public let mode: Mode?
     }
 }
@@ -81,7 +81,7 @@ extension Key.Diatonic {
         LineOfFifths.pitchClasses(atPositions: positions) ?? []
     }
 
-    /// The tonic of this key, or `nil` if its mode isn't known.
+    /// The tonic of this key, or `nil` if its mode isn’t known.
     public var tonic: PitchClass? {
         guard let mode
         else { return nil }
@@ -138,7 +138,7 @@ extension Key.Diatonic: Codable {
 
     /// Encodes this diatonic key into the provided encoder.
     ///
-    /// The key is encoded as its number of fifths and, if known, its mode. The tonic isn't
+    /// The key is encoded as its number of fifths and, if known, its mode. The tonic isn’t
     /// encoded, since it follows from the two.
     ///
     /// - Parameter encoder:    The encoder to write to.

@@ -4,8 +4,7 @@ extension Key.Diatonic {
 
     // MARK: Public Instance Methods
 
-    /// Returns this key inverted around a range of pitches, as
-    /// `NoteTable.invert(around:noteIDs:)` inverts pitches in standard notation.
+    /// Returns this key inverted around a range of pitches.
     ///
     /// The diatonic collection is reflected, so the tonic is inverted and the mode, if any, is
     /// mapped (see ``Key/Mode/inverted``): C major inverted around C is C phrygian. If the exact
@@ -21,8 +20,7 @@ extension Key.Diatonic {
                   mode: mode?.inverted)
     }
 
-    /// Returns this key inverted around a range of MIDI note numbers, as
-    /// `NoteTable.invert(around:noteIDs:)` inverts pitches in keyboard notation.
+    /// Returns this key inverted around a range of MIDI note numbers.
     ///
     /// The collection is reflected around C, then transposed up by the key steps the range’s
     /// bounds add up to, as transposing by key steps does; the mode, if any, is mapped. This
@@ -60,7 +58,7 @@ extension Key.Diatonic {
     ///
     /// - Parameter directedInterval:   The directed distance to transpose by.
     ///
-    /// - Returns:  The transposed key.
+    /// - Returns:  The transposed key, or `nil` if no enharmonic equivalent fits.
     public func transposed(by directedInterval: DirectedInterval<NoteDistance>) -> Self? {
         _diatonic(LineOfFifths.transposed(positions,
                                           by: directedInterval),

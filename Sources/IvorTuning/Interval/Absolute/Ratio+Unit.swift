@@ -31,7 +31,7 @@ extension Ratio {
 
     /// Creates a ratio from a value expressed in hekts.
     ///
-    /// - Parameter value:  The interval size in hekts (hundredths of a tritave step).
+    /// - Parameter value:  The interval size in hekts (hundredths of a Bohlen–Pierce step).
     ///
     /// - Precondition: `value` is not negative.
     public init(hekts value: Number) {

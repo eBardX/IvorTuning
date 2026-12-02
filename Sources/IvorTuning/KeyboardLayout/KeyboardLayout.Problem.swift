@@ -31,13 +31,10 @@ extension KeyboardLayout {
         /// Every element of a frequency layout is `nil`.
         case noMappedKeys
 
-        /// The layout has the wrong shape for a pitch speller: it doesn’t have 12 slots per
-        /// period with an octave period, or it is a frequency layout.
+        /// The layout must be spelled by context, which spells every key as a 12-tone equal
+        /// temperament pitch, but it doesn’t have 12 slots per period with an octave period, or
+        /// it is a frequency layout.
         case notTwelveKeysPerOctave
-
-        /// A spelling converter was created without a pitch speller, but the layout is not a
-        /// pitch-class layout, so it can’t spell its own keys.
-        case pitchClassLayoutRequired
 
         /// A converter initializer that takes a tuning system was given a raw-ratio or frequency
         /// layout, which would ignore it.
@@ -92,9 +89,6 @@ extension KeyboardLayout.Problem {
 
         case .notTwelveKeysPerOctave:
             "layout does not have 12 keys per octave"
-
-        case .pitchClassLayoutRequired:
-            "a pitch-class layout is required without a pitch speller"
 
         case .rawLayoutNotAllowed:
             "a raw layout cannot be used with a tuning system and pitch standard"

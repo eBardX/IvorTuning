@@ -350,7 +350,7 @@ extension KeyboardMap {
     // MARK: Private Instance Methods
 
     // Whether `target` lies beyond the lowest or highest distinct pitch by more than half the step
-    // to that pitch{A}s inner neighbor.
+    // to that pitch’s inner neighbor.
     private func _isOutOfRange(_ target: Double) -> Bool {
         let values = distinctLogValues
 

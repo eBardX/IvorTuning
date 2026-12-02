@@ -110,9 +110,8 @@ extension TuningSystem where Self == EqualTemperament {
     /// 53-EDO: 53 equal divisions of the octave.
     ///
     /// Each step (Holdrian comma) is ⁵³√2 ≈ 22.642 cents. Provides excellent
-    /// approximations of 5-limit just intonation; the Pythagorean comma is almost exactly
-    /// 3 steps (3 × 22.642 ≈ 23.460 cents vs. 23.460 cents). Used in Ottoman and Chinese
-    /// theory.
+    /// approximations of 5-limit just intonation; the Pythagorean comma (≈ 23.460 cents) is
+    /// close to a single step. Used in Ottoman and Chinese theory.
     ///
     /// Does not fully support standard pitch notation; 53 distinct pitches per octave
     /// exceed the 35-pitch-class maximum (7 letters × 5 accidentals).

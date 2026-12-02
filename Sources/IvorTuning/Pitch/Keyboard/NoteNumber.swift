@@ -97,7 +97,8 @@ extension NoteNumber: PitchProtocol {
     ///
     /// - Parameter pitch:  The target note number.
     ///
-    /// - Returns:  The directed interval, containing the note distance and direction.
+    /// - Returns:  The directed interval, containing the note distance and direction; never
+    ///             `nil`.
     public func interval(to pitch: Self) -> DirectedInterval<NoteDistance>? {
         let val1 = uintValue
         let val2 = pitch.uintValue
