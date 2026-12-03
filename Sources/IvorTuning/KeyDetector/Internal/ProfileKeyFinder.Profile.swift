@@ -4,9 +4,9 @@ extension ProfileKeyFinder {
 
     // MARK: Internal Nested Types
 
-    // The key profiles stage 3 of DETECT_KEYS_PLAN.md compares. Each gives a weight for each
-    // pitch class above the tonic, from the tonic to the major seventh. The values are as
-    // published (checked against the AMADS and music21 tables).
+    // The key profiles the evaluation on the music21 corpora compared. Each gives a weight for each
+    // pitch class above the tonic, from the tonic to the major seventh. The values are as published
+    // (checked against the AMADS and music21 tables).
     internal enum Profile {
 
         // Albrecht, J., and Shanahan, D. (2013). “The Use of Large Corpora to Train a New Type

@@ -24,9 +24,9 @@ internal struct ProfileKeyFinder {
 
     // MARK: Internal Instance Properties
 
-    // The cost of atonal for a segment with pitches. From the evaluation in stage 3 of
-    // DETECT_KEYS_PLAN.md: from 0.80 no tonal work in the corpora came back atonal, and up to
-    // 0.90 every generated twelve-tone piece did.
+    // The cost of atonal for a segment with pitches. From the evaluation on the music21 corpora:
+    // from 0.80 no tonal work came back atonal, and up to 0.90 every generated twelve-tone piece
+    // did.
     internal let atonalCost: Double
 
     internal let profile: Profile
