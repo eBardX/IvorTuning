@@ -53,6 +53,7 @@ tuning systems, conversion between notations, keyboard layouts, and spelling.
 ### Keys
 
 - ``Key``
+- ``KeyDetector``
 
 ### Absolute notation
 

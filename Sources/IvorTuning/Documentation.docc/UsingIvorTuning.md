@@ -294,6 +294,41 @@ converter.convert([64, 66, 68, 69, 71, 73, 75, 76])
 // E4, F♯4, G♯4, A4, B4, C♯5, D♯5, E5
 ```
 
+## Detecting keys
+
+A ``KeyDetector`` works out keys from pitches. Cut the music into segments,
+usually bars, and add each pitch sounding in a segment with a weight, usually
+how long it sounds there. The detector returns a key per segment:
+
+```swift
+var bar = KeyDetector.Segment<Pitch>()
+
+bar.add("D4", weight: 2)    // a half note
+bar.add("F#4", weight: 1)
+bar.add("A4", weight: 1)
+
+KeyDetector().keys(for: [bar])      // [D major]
+```
+
+By default every segment gets the same key. With
+``KeyDetector/Changes-swift.enum/allowed(_:)`` the key changes where the music
+does; the ``KeyDetector/Sensitivity`` sets how readily, and a key always lasts
+a few segments. Every detected key is atonal, or diatonic and major, minor or
+without a mode. No mode means the music fits the signature but doesn’t settle
+between the relative major and minor.
+
+Spelled pitches, key numbers and frequencies are all read as pitch classes.
+Key numbers are read as piano keys. Frequencies are read as the nearest notes
+of a 12-tone equal temperament grid fitted to the passage, so music tuned a
+little sharp or flat still reads right. A signature is always within six sharps
+or flats. At six, spelled pitches take the side their spellings lean toward;
+key numbers and frequencies give F♯ major or E♭ minor.
+
+`keptKeys(_:spans:sensitivity:)` simplifies keys already chosen:
+given each key and the music it covers, it returns which to keep. It only ever
+drops keys, always keeping the first, and it can weigh any key, including church
+modes and custom signatures.
+
 ## Worked examples
 
 ### A 12-key subset of 19-EDO

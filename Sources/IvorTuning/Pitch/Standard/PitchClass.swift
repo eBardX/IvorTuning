@@ -109,6 +109,12 @@ extension PitchClass {
         return position + (accidental.order * 7)
     }
 
+    // The 12-TET semitone of this pitch class above C, from 0 to 11, as on the piano: B♯ is 0,
+    // C♯ and D♭ are both 1.
+    internal var semitone: Int {
+        ((fifthChainPosition * 7) % 12 + 12) % 12
+    }
+
     // MARK: Private Type Methods
 
     private static func _parse(_ input: Substring) -> ParseResult? {

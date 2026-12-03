@@ -24,6 +24,36 @@ public enum Key {
 
     /// A diatonic key, with or without a mode.
     case diatonic(Diatonic)
+
+    // MARK: Public Initializers
+
+    /// Creates the key a written signature gives, with no mode.
+    ///
+    /// A diatonic set of accidentals, including an empty one, gives a diatonic key with no mode;
+    /// any other set gives a custom key. The order of `accidentals` doesn’t matter, and naturals
+    /// may be given and are ignored.
+    ///
+    /// - Parameter accidentals:    The altered pitch classes of the signature (e.g.,
+    ///                             `[.fSharp, .cSharp]`).
+    ///
+    /// - Returns:  `nil` if `accidentals` mentions a letter more than once, or has a double sharp
+    ///             or double flat.
+    public init?(accidentals: some Sequence<PitchClass>) {
+        guard let alterations = LineOfFifths.alterations(of: accidentals)
+        else { return nil }
+
+        let pitchClasses = LineOfFifths.pitchClasses(of: alterations)
+
+        if let fifths = LineOfFifths.diatonicFifths(of: pitchClasses.map(\.fifthChainPosition)),
+           let diatonic = Diatonic(fifths: fifths,
+                                   mode: nil) {
+            self = .diatonic(diatonic)
+        } else if let signature = Signature(accidentals: pitchClasses) {
+            self = .custom(signature)
+        } else {
+            return nil
+        }
+    }
 }
 
 // MARK: -
@@ -55,36 +85,6 @@ extension Key {
                                 mode: Mode) -> Self? {
         Diatonic(tonic: tonic,
                  mode: mode).map { .diatonic($0) }
-    }
-
-    // MARK: Public Initializers
-
-    /// Creates the key a written signature gives, with no mode.
-    ///
-    /// A diatonic set of accidentals, including an empty one, gives a diatonic key with no mode;
-    /// any other set gives a custom key. The order of `accidentals` doesn’t matter, and naturals
-    /// may be given and are ignored.
-    ///
-    /// - Parameter accidentals:    The altered pitch classes of the signature (e.g.,
-    ///                             `[.fSharp, .cSharp]`).
-    ///
-    /// - Returns:  `nil` if `accidentals` mentions a letter more than once, or has a double sharp
-    ///             or double flat.
-    public init?(accidentals: some Sequence<PitchClass>) {
-        guard let alterations = LineOfFifths.alterations(of: accidentals)
-        else { return nil }
-
-        let pitchClasses = LineOfFifths.pitchClasses(of: alterations)
-
-        if let fifths = LineOfFifths.diatonicFifths(of: pitchClasses.map(\.fifthChainPosition)),
-           let diatonic = Diatonic(fifths: fifths,
-                                   mode: nil) {
-            self = .diatonic(diatonic)
-        } else if let signature = Signature(accidentals: pitchClasses) {
-            self = .custom(signature)
-        } else {
-            return nil
-        }
     }
 
     // MARK: Public Instance Properties

@@ -29,6 +29,11 @@ internal struct ShiftSmoother {
 
     // The cost, per fifth, of a chunk’s shifted mean lying away from D.
     internal let pull: Double
+}
+
+// MARK: -
+
+extension ShiftSmoother {
 
     // MARK: Internal Instance Methods
 

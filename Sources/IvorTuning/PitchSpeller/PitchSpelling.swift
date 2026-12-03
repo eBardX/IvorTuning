@@ -12,11 +12,6 @@
 internal enum PitchSpelling {
     case contextual
     case layout(KeyboardLayoutSpeller)
-}
-
-// MARK: -
-
-extension PitchSpelling {
 
     // MARK: Internal Initializers
 
@@ -50,6 +45,11 @@ extension PitchSpelling {
 
         self = .contextual
     }
+}
+
+// MARK: -
+
+extension PitchSpelling {
 
     // MARK: Internal Instance Methods
 

@@ -26,12 +26,12 @@ public struct JustIntonation {
 
     /// Creates a just intonation system with the given scale ratios.
     ///
-    /// - Parameter ratios:            The frequency ratios of the scale degrees, relative to
-    ///                                the tonic. Order is immaterial; ratios are sorted on
-    ///                                initialization. Ratios outside `[1, equivalenceRatio)`
-    ///                                are reduced; exact multiples of `equivalenceRatio`
-    ///                                (including 1:1) are silently discarded.
-    /// - Parameter equivalenceRatio:  The interval of equivalence. Defaults to `.octave` (2:1).
+    /// - Parameter ratios:             The frequency ratios of the scale degrees, relative to
+    ///                                 the tonic. Order is immaterial; ratios are sorted on
+    ///                                 initialization. Ratios outside `[1, equivalenceRatio)`
+    ///                                 are reduced; exact multiples of `equivalenceRatio`
+    ///                                 (including 1:1) are silently discarded.
+    /// - Parameter equivalenceRatio:   The interval of equivalence. Defaults to `.octave` (2:1).
     ///
     /// - Precondition: `equivalenceRatio` must be exact and not a unison (1:1).
     /// - Precondition: All elements of `ratios` must be exact.

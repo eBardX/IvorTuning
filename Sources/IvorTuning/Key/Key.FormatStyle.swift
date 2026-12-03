@@ -31,7 +31,8 @@ extension Key {
 
         // MARK: Public Instance Properties
 
-        /// Whether accidentals are rendered using their ASCII representations.
+        /// A Boolean value indicating whether accidentals are rendered using their ASCII
+        /// representations.
         public let ascii: Bool
 
         /// The locale used for formatting.

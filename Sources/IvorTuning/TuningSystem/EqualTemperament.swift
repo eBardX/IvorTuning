@@ -23,9 +23,9 @@ public struct EqualTemperament {
     /// Creates an equal temperament by dividing an interval of equivalence into a given
     /// number of equal steps.
     ///
-    /// - Parameter divisions:         The number of equal divisions. Must be greater than 1.
-    /// - Parameter equivalenceRatio:  The interval of equivalence to divide. Defaults to
-    ///                                `.octave`.
+    /// - Parameter divisions:          The number of equal divisions. Must be greater than 1.
+    /// - Parameter equivalenceRatio:   The interval of equivalence to divide. Defaults to
+    ///                                 `.octave`.
     ///
     /// - Precondition: Both `divisions` and `equivalenceRatio` must be greater than 1.
     public init(divisions: UInt,

@@ -30,35 +30,35 @@ extension Key {
 
         /// The locrian mode.
         case locrian
+
+        // MARK: Public Initializers
+
+        /// Creates a mode from a mode name, as a file format gives it.
+        ///
+        /// The name is read case-insensitively. `"ionian"` is read as ``major`` and `"aeolian"` as
+        /// ``minor``.
+        ///
+        /// - Parameter name:   The mode name (e.g., `"Minor"`, `"dorian"`, `"aeolian"`).
+        ///
+        /// - Returns:  `nil` if `name` isn’t the name of a mode, including `"none"`.
+        public init?(name: String) {
+            switch name.lowercased() {
+            case "aeolian":
+                self = .minor
+
+            case "ionian":
+                self = .major
+
+            case let lowercased:
+                self.init(rawValue: lowercased)
+            }
+        }
     }
 }
 
 // MARK: -
 
 extension Key.Mode {
-
-    // MARK: Public Initializers
-
-    /// Creates a mode from a mode name, as a file format gives it.
-    ///
-    /// The name is read case-insensitively. `"ionian"` is read as ``major`` and `"aeolian"` as
-    /// ``minor``.
-    ///
-    /// - Parameter name:   The mode name (e.g., `"Minor"`, `"dorian"`, `"aeolian"`).
-    ///
-    /// - Returns:  `nil` if `name` isn’t the name of a mode, including `"none"`.
-    public init?(name: String) {
-        switch name.lowercased() {
-        case "aeolian":
-            self = .minor
-
-        case "ionian":
-            self = .major
-
-        case let lowercased:
-            self.init(rawValue: lowercased)
-        }
-    }
 
     // MARK: Public Instance Properties
 

@@ -48,7 +48,7 @@ public protocol TuningSystem: Equatable,
     /// This same-SPN-octave rule holds for all pitch classes, regardless of chromatic distance
     /// from the reference, and regardless of which pitch class is chosen as the reference.
     ///
-    /// - Parameter standard: The reference pitch and its associated frequency.
+    /// - Parameter standard:   The reference pitch and its associated frequency.
     ///
     /// - Returns:  A 35-entry dictionary, or `nil` if standard notation is not supported.
     func standardConversion(for standard: PitchStandard) -> [PitchClass: DirectedInterval<Ratio>]?
