@@ -10,8 +10,12 @@ private import XestiTools
 // by Viterbi to minimize the jumps between neighboring chunks’ mean positions on the line of
 // fifths, plus a weak pull toward D, the center of the naturals. A real modulation moves the
 // mean a few fifths at a time; a passage spelled one enharmonic step off jumps by 8 to 12 and
-// back, which the smoothing undoes. See “Pitch spelling strategy” in the app’s
-// FUTURE_ENHANCEMENTS.md for the evaluation behind the defaults.
+// back, which the smoothing undoes.
+//
+// The defaults were measured against the spellings in editions of chorales, madrigals and
+// string quartets from the music21 corpus, where the pass roughly halved the errors. Chunks of
+// 4 or 8 notes did about equally well and 16 did worse; a pull of 0.2 or 0.5 did equally well
+// and 0.05 a little worse.
 internal struct ShiftSmoother {
 
     // MARK: Internal Initializers
