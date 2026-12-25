@@ -105,6 +105,18 @@ extension LineOfFifths {
     }
 
     //
+    // Places reflected around C, then transposed up by the key steps the range’s bounds add up
+    // to. Assumes 12 keys to the octave.
+    //
+    internal static func inverted(_ positions: [Int],
+                                  around noteRange: ClosedRange<NoteNumber>) -> [Int]? {
+        let keySteps = Int(noteRange.lowerBound.uintValue + noteRange.upperBound.uintValue)
+
+        return _transposed(positions.map { -$0 },
+                           keySteps: keySteps)
+    }
+
+    //
     // Places reflected around a range of pitches. The exact result if it fits in single
     // accidentals, otherwise its enharmonic equivalent with the fewest accidentals.
     //
@@ -115,18 +127,6 @@ extension LineOfFifths {
 
         return _normalized(positions.map { axis - $0 },
                            preferringExact: true)
-    }
-
-    //
-    // Places reflected around C, then transposed up by the key steps the range’s bounds add up
-    // to. Assumes 12 keys to the octave.
-    //
-    internal static func inverted(_ positions: [Int],
-                                  around noteRange: ClosedRange<NoteNumber>) -> [Int]? {
-        let keySteps = Int(noteRange.lowerBound.uintValue + noteRange.upperBound.uintValue)
-
-        return _transposed(positions.map { -$0 },
-                           keySteps: keySteps)
     }
 
     //

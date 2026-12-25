@@ -15,7 +15,8 @@ private import XestiTools
 ///   surrounding passage implies, so it needs 12 keys per octave.
 ///
 /// Context-aware spelling needs the whole passage, so convert a sequence with
-/// ``convert(_:)-([Frequency])``. Converting a single frequency gives it no context: a lone note
+/// ``convert(_:contexts:)``, or with ``convert(_:)-([Frequency])`` if the notes’ times aren’t
+/// known. Converting a single frequency gives it no context: a lone note
 /// always gets the default spelling — naturals for white keys, and B♭, C♯, E♭, F♯ and G♯ for
 /// black keys.
 public struct AbsoluteToStandardPitchConverter {
@@ -105,21 +106,38 @@ public struct AbsoluteToStandardPitchConverter {
     private let pitchSpelling: PitchSpelling
 }
 
-// MARK: - PitchConverter
+// MARK: -
 
-extension AbsoluteToStandardPitchConverter: PitchConverter {
+extension AbsoluteToStandardPitchConverter {
 
     // MARK: Public Instance Methods
 
     /// Returns the spelled pitch of the key nearest each frequency, spelling the whole sequence
-    /// together.
+    /// together with the help of the notes’ times and parts.
+    ///
+    /// The contexts change only how a key is spelled by context. A layout’s own names never
+    /// depend on them.
     ///
     /// - Parameter frequencies:    The frequencies to convert, in performance order: by onset
     ///                             time, then from low to high within a chord.
+    /// - Parameter contexts:       When each note sounds and in which part, index-aligned with
+    ///                             `frequencies`.
     ///
     /// - Returns:  The spelled pitches, index-aligned with `frequencies`. An element is `nil` if
     ///             no key matches its frequency or its key can’t be spelled.
-    public func convert(_ frequencies: [Frequency]) -> [Pitch?] {
+    /// - Precondition: `contexts` must have as many elements as `frequencies`.
+    public func convert(_ frequencies: [Frequency],
+                        contexts: [NoteContext]) -> [Pitch?] {
+        precondition(contexts.count == frequencies.count, "Each note needs a context")
+
+        return _convert(frequencies,
+                        contexts: contexts)
+    }
+
+    // MARK: Private Instance Methods
+
+    private func _convert(_ frequencies: [Frequency],
+                          contexts: [NoteContext]?) -> [Pitch?] {
         let noteNumbers = frequencies.map { frequency -> NoteNumber? in
             guard let noteNumber = keyboardMap.nearestKey(to: frequency,
                                                           keyMatching: keyMatching),
@@ -129,7 +147,31 @@ extension AbsoluteToStandardPitchConverter: PitchConverter {
             return noteNumber
         }
 
-        return pitchSpelling.spellMapped(noteNumbers)
+        return pitchSpelling.spellMapped(noteNumbers,
+                                         contexts: contexts)
+    }
+}
+
+// MARK: - PitchConverter
+
+extension AbsoluteToStandardPitchConverter: PitchConverter {
+
+    // MARK: Public Instance Methods
+
+    /// Returns the spelled pitch of the key nearest each frequency, spelling the whole sequence
+    /// together.
+    ///
+    /// Context-aware spelling does better if it knows when each note sounds and in which part, so
+    /// prefer ``convert(_:contexts:)`` where that is known.
+    ///
+    /// - Parameter frequencies:    The frequencies to convert, in performance order: by onset
+    ///                             time, then from low to high within a chord.
+    ///
+    /// - Returns:  The spelled pitches, index-aligned with `frequencies`. An element is `nil` if
+    ///             no key matches its frequency or its key can’t be spelled.
+    public func convert(_ frequencies: [Frequency]) -> [Pitch?] {
+        _convert(frequencies,
+                 contexts: nil)
     }
 
     /// Returns the spelled pitch of the key nearest the given frequency, with no musical context.

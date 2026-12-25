@@ -10,13 +10,16 @@ private import XestiTools
 // by Viterbi to minimize the jumps between neighboring chunks’ mean positions on the line of
 // fifths, plus a weak pull toward D, the center of the naturals. A real modulation moves the
 // mean a few fifths at a time; a passage spelled one enharmonic step off jumps by 8 to 12 and
-// back, which the smoothing undoes. See “Pitch spelling strategy” in the app’s
-// FUTURE_ENHANCEMENTS.md for the evaluation behind the defaults.
+// back, which the smoothing undoes.
+//
+// The defaults were measured, after `IntervalPitchSpeller`, against the spellings in editions of
+// chorales, madrigals, string quartets and Romantic piano music. Cutting by beat or bar did no
+// better than cutting by notes.
 internal struct ShiftSmoother {
 
     // MARK: Internal Initializers
 
-    internal init(chunkSize: Int = 8,
+    internal init(chunkSize: Int = 4,
                   pull: Double = 0.2) {
         self.chunkSize = chunkSize
         self.pull = pull
@@ -58,8 +61,8 @@ extension ShiftSmoother {
 
         for (start, shift) in zip(starts, shifts) where shift != 0 {
             for index in start..<min(start + chunkSize, pitches.count) {
-                result[index] = Self._respell(pitches[index],
-                                              position: positions[index] + shift) ?? pitches[index]
+                result[index] = Pitch(key: pitches[index].key,
+                                      fifthChainPosition: positions[index] + shift) ?? pitches[index]
             }
         }
 
@@ -76,95 +79,6 @@ extension ShiftSmoother {
 
     // Breaks ties toward leaving a chunk alone.
     private static let shiftPenalty = 1e-6
-
-    // MARK: Private Type Methods
-
-    // The pitch class at the given line-of-fifths position (C = 0), or `nil` if it would need
-    // more than a double accidental.
-    private static func _pitchClass(at position: Int) -> PitchClass? {
-        let order = Int((Double(position + 1) / 7).rounded(.down))
-
-        guard let accidental = Pitch.Accidental.allCases.first(where: { $0.order == order })
-        else { return nil }
-
-        let letter: Pitch.Letter = switch position - (7 * order) {
-        case -1:
-            .f
-
-        case 0:
-            .c
-
-        case 1:
-            .g
-
-        case 2:
-            .d
-
-        case 3:
-            .a
-
-        case 4:
-            .e
-
-        default:
-            .b
-        }
-
-        return PitchClass(letter: letter,
-                          accidental: accidental)
-    }
-
-    // The pitch spelled at `position` that names the same 12-TET key as `pitch`, or `nil` if
-    // there is none.
-    private static func _respell(_ pitch: Pitch,
-                                 position: Int) -> Pitch? {
-        guard let pitchClass = _pitchClass(at: position)
-        else { return nil }
-
-        let key = _semitone(pitch)
-
-        for delta in [0, -1, 1] {
-            guard let octave = Pitch.Octave(intValue: pitch.octave.intValue + delta)
-            else { continue }
-
-            let candidate = Pitch(pitchClass: pitchClass,
-                                  octave: octave)
-
-            if _semitone(candidate) == key {
-                return candidate
-            }
-        }
-
-        return nil
-    }
-
-    // The pitch’s 12-TET semitone number, with C4 = 60, as on the piano.
-    private static func _semitone(_ pitch: Pitch) -> Int {
-        let letterSemitone = switch pitch.letter {
-        case .a:
-            9
-
-        case .b:
-            11
-
-        case .c:
-            0
-
-        case .d:
-            2
-
-        case .e:
-            4
-
-        case .f:
-            5
-
-        case .g:
-            7
-        }
-
-        return ((pitch.octave.intValue + 1) * 12) + letterSemitone + pitch.accidental.order
-    }
 
     // MARK: Private Instance Methods
 

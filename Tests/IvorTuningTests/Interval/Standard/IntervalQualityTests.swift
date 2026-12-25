@@ -38,4 +38,21 @@ extension IntervalQualityTests {
         #expect(Interval.Quality.triplyAugmented.inverted() == .triplyDiminished)
         #expect(Interval.Quality.triplyDiminished.inverted() == .triplyAugmented)
     }
+
+    @Test
+    func rank_ordersDiminishedToAugmented() {
+        let qualities: [Interval.Quality] = [.quadruplyDiminished,
+                                             .triplyDiminished,
+                                             .doublyDiminished,
+                                             .diminished,
+                                             .minor,
+                                             .perfect,
+                                             .major,
+                                             .augmented,
+                                             .doublyAugmented,
+                                             .triplyAugmented,
+                                             .quadruplyAugmented]
+
+        #expect(qualities.map(\.rank) == Array(-5...5))
+    }
 }

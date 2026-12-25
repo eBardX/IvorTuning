@@ -6,7 +6,7 @@ extension TuningSystem where Self == EqualTemperament {
 
     // MARK: Public Type Properties
 
-    /// Bohlen-Pierce: 13 equal divisions of the tritave (3:1).
+    /// Bohlen–Pierce: 13 equal divisions of the tritave (3:1).
     ///
     /// Each step is ¹³√3 ≈ 146.304 cents. Proposed independently by Heinz Bohlen (1978)
     /// and John R. Pierce. Because the interval of equivalence is a tritave rather than
@@ -22,7 +22,7 @@ extension TuningSystem where Self == EqualTemperament {
     /// Each step is ⁹√(3/2) ≈ 77.995 cents, so 9 steps produce a pure perfect fifth.
     /// Five steps approximate the major third (5:4) at ≈ 390.0 cents (+3.7 cents wide).
     /// Introduced by Wendy Carlos in *Tuning: At the Crossroads*, Computer Music Journal
-    /// 11/1 (1987). The interval of equivalence is undefined; the octave is not closed.
+    /// 11/1 (1987). The interval of equivalence is the pure fifth; the octave is not closed.
     ///
     /// Does not support standard pitch notation (non-octave interval of equivalence).
     public static var carlosAlpha: EqualTemperament {

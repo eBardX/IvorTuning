@@ -32,6 +32,10 @@ internal struct KeyboardMap {
                                                       referenceFrequency: pitchStandard.frequency),
                       pitches: nil)
 
+        case .frequencies,
+             .ratios:
+            try self.init(rawLayout: keyboardLayout)
+
         case let .pitchClasses(pitchClasses, anchorNote, anchorOctave):
             let table = try Self._pitchClassTable(pitchClasses,
                                                   anchorNote: anchorNote,
@@ -41,15 +45,15 @@ internal struct KeyboardMap {
 
             self.init(frequencies: table.frequencies,
                       pitches: table.pitches)
-
-        case .frequencies,
-             .ratios:
-            try self.init(rawLayout: keyboardLayout)
         }
     }
 
     internal init(rawLayout: KeyboardLayout) throws(TuningError) {
         switch rawLayout.definition {
+        case .degrees,
+             .pitchClasses:
+            throw .invalidKeyboardLayout(.rawLayoutRequired)
+
         case let .frequencies(frequencies):
             self.init(frequencies: frequencies,
                       pitches: nil)
@@ -61,10 +65,6 @@ internal struct KeyboardMap {
                                                       referenceNote: referenceNote,
                                                       referenceFrequency: referenceFrequency),
                       pitches: nil)
-
-        case .degrees,
-             .pitchClasses:
-            throw .invalidKeyboardLayout(.rawLayoutRequired)
         }
     }
 

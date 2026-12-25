@@ -4,6 +4,20 @@ extension Key {
 
     // MARK: Public Instance Methods
 
+    /// Returns this key inverted around a range of MIDI note numbers.
+    ///
+    /// An atonal key is unchanged; a diatonic or custom key inverts as its payload does. This
+    /// assumes 12 keys to the octave.
+    ///
+    /// - Parameter noteRange:  The range of note numbers to invert around.
+    ///
+    /// - Returns:  The inverted key, or `nil` if no enharmonic equivalent fits in single
+    ///             accidentals.
+    public func inverted(around noteRange: ClosedRange<NoteNumber>) -> Self? {
+        _transformed(diatonic: { $0.inverted(around: noteRange) },
+                     custom: { $0.inverted(around: noteRange) })
+    }
+
     /// Returns this key inverted around a range of pitches.
     ///
     /// An atonal key is unchanged. A diatonic key inverts its tonic and maps its mode, if any
@@ -18,20 +32,6 @@ extension Key {
     public func inverted(around pitchRange: ClosedRange<Pitch>) -> Self? {
         _transformed(diatonic: { $0.inverted(around: pitchRange) },
                      custom: { $0.inverted(around: pitchRange) })
-    }
-
-    /// Returns this key inverted around a range of MIDI note numbers.
-    ///
-    /// An atonal key is unchanged; a diatonic or custom key inverts as its payload does. This
-    /// assumes 12 keys to the octave.
-    ///
-    /// - Parameter noteRange:  The range of note numbers to invert around.
-    ///
-    /// - Returns:  The inverted key, or `nil` if no enharmonic equivalent fits in single
-    ///             accidentals.
-    public func inverted(around noteRange: ClosedRange<NoteNumber>) -> Self? {
-        _transformed(diatonic: { $0.inverted(around: noteRange) },
-                     custom: { $0.inverted(around: noteRange) })
     }
 
     /// Returns this key transposed by a directed interval in standard notation.

@@ -4,6 +4,21 @@ extension Key.Diatonic {
 
     // MARK: Public Instance Methods
 
+    /// Returns this key inverted around a range of MIDI note numbers.
+    ///
+    /// The collection is reflected around C, then transposed up by the key steps the range’s
+    /// bounds add up to, as transposing by key steps does; the mode, if any, is mapped. This
+    /// assumes 12 keys to the octave.
+    ///
+    /// - Parameter noteRange:  The range of note numbers to invert around.
+    ///
+    /// - Returns:  The inverted key, or `nil` if no enharmonic equivalent fits.
+    public func inverted(around noteRange: ClosedRange<NoteNumber>) -> Self? {
+        _diatonic(LineOfFifths.inverted(positions,
+                                        around: noteRange),
+                  mode: mode?.inverted)
+    }
+
     /// Returns this key inverted around a range of pitches.
     ///
     /// The diatonic collection is reflected, so the tonic is inverted and the mode, if any, is
@@ -17,21 +32,6 @@ extension Key.Diatonic {
     public func inverted(around pitchRange: ClosedRange<Pitch>) -> Self? {
         _diatonic(LineOfFifths.inverted(positions,
                                         around: pitchRange),
-                  mode: mode?.inverted)
-    }
-
-    /// Returns this key inverted around a range of MIDI note numbers.
-    ///
-    /// The collection is reflected around C, then transposed up by the key steps the range’s
-    /// bounds add up to, as transposing by key steps does; the mode, if any, is mapped. This
-    /// assumes 12 keys to the octave.
-    ///
-    /// - Parameter noteRange:  The range of note numbers to invert around.
-    ///
-    /// - Returns:  The inverted key, or `nil` if no enharmonic equivalent fits.
-    public func inverted(around noteRange: ClosedRange<NoteNumber>) -> Self? {
-        _diatonic(LineOfFifths.inverted(positions,
-                                        around: noteRange),
                   mode: mode?.inverted)
     }
 

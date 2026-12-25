@@ -42,7 +42,8 @@ extension PitchConverter {
 
     // MARK: Public Instance Methods
 
-    /// Converts each pitch of the sequence on its own, with ``convert(_:)-(FromPitchType)``.
+    /// Converts each pitch of the sequence on its own, with
+    /// ``PitchConverter/convert(_:)-(FromPitchType)``.
     ///
     /// - Parameter pitches:    The source pitches to convert.
     ///

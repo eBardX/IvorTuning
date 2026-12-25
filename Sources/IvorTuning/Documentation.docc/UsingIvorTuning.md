@@ -84,7 +84,7 @@ within one period, through ``TuningSystem/ratio(forDegree:)``.
  ``WellTemperament``       | `kellner`, `kirnbergerII`, `kirnbergerIII`, `neidhardtI`, `neidhardtII`, `neidhardtIII`, `vallotti`, `werckmeisterIII`, `youngI`, `youngII` | Yes                       | Yes (12)
  ``JustIntonation``        | `fiveLimitJI`, `sevenLimitJI`, `partch43`                                                 | No                        | Yes
 
-Standard notation needs an octave period, so Bohlen-Pierce (which repeats at
+Standard notation needs an octave period, so Bohlen–Pierce (which repeats at
 the tritave) cannot use it. An equal temperament also needs letters that ascend
 in pitch and a sharp that raises the pitch, so 13-EDO, where E lies above F,
 5-EDO, where they coincide, and 7-EDO, where a sharp changes nothing, have no
@@ -278,10 +278,10 @@ nothing to configure:
   a tuning system even though it produces no frequencies.
 - **By context,** otherwise: a pitch-class layout in 12-tone equal temperament
   or a well temperament, where enharmonic spellings sound the same, and every
-  degree or raw layout. Each key gets the spelling its surrounding notes most
-  strongly imply, using Meredith’s PS13S1 algorithm, and then any passage
-  spelled one enharmonic step away from its neighbors (C→B♯ throughout, say)
-  is moved back. A lone note gets the default spelling — naturals, and B♭, C♯,
+  degree or raw layout. Each key gets the spelling that makes the fewest
+  awkward intervals with the notes around it, a method after Cambouropoulos,
+  and then any passage spelled one enharmonic step away from its neighbors
+  (C→B♯ throughout, say) is moved back. A lone note gets the default spelling — naturals, and B♭, C♯,
   E♭, F♯, and G♯. Context-aware spelling treats every key as a 12-tone equal
   temperament pitch, so it needs a layout with 12 keys per octave; otherwise
   the initializer throws ``KeyboardLayout/Problem/notTwelveKeysPerOctave``.
@@ -292,6 +292,19 @@ let converter = KeyboardToStandardPitchConverter()    // by context, on a piano
 converter.convert([60, 63, 67, 70])     // C4, E♭4, G4, B♭4
 converter.convert([64, 66, 68, 69, 71, 73, 75, 76])
 // E4, F♯4, G♯4, A4, B4, C♯5, D♯5, E5
+```
+
+Spelling by context does better still if it knows when each note sounds and in
+which part. Then it can follow the lines, and spell a note by the note it moves
+to. Give each note a ``NoteContext``, with times in whole notes:
+
+```swift
+let contexts = (0..<8).map { NoteContext(attack: Double($0) / 4, duration: 0.25) }
+
+converter.convert([60, 64, 67, 72, 68, 69, 65, 60], contexts: contexts)
+// C4, E4, G4, C5, G♯4, A4, F4, C4
+converter.convert([60, 64, 67, 72, 68, 67, 64, 60], contexts: contexts)
+// C4, E4, G4, C5, A♭4, G4, E4, C4
 ```
 
 ## Detecting keys
@@ -349,7 +362,7 @@ spelling likewise goes to the natural key of its own letter. With
 `keyMatching: .within(Ratio(cents: 5))`, a written A♭4 converts to `nil`
 instead.
 
-### The Bohlen-Pierce Lambda scale on 12 keys
+### The Bohlen–Pierce Lambda scale on 12 keys
 
 ```swift
 //                          C   C♯   D  D♯  E  F   F♯   G  G♯  A   A♯   B
@@ -370,7 +383,7 @@ Two tunings interleaved on one keyboard need a raw-ratio layout, since neither
 supports standard notation and a degree layout uses a single tuning system:
 
 ```swift
-let white = (0..<7).map { Ratio(cents: Number($0) * 1200 / 7) }
+let white = (0..<8).map { Ratio(cents: Number($0) * 1200 / 7) }
 let black = (0..<5).map { Ratio(cents: Number($0) * 1200 / 5) }
 
 let layout = try KeyboardLayout(ratios: [white[0], black[0], white[1], black[1], white[2],

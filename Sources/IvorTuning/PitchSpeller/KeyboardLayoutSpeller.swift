@@ -24,7 +24,8 @@ extension KeyboardLayoutSpeller: PitchSpeller {
 
     // Returns the layout’s spelling of each note number. Order doesn’t matter: the spelling is
     // context-free. Callers pass only keys it can spell.
-    internal func spell(_ noteNumbers: [NoteNumber]) -> [Pitch] {
+    internal func spell(_ noteNumbers: [NoteNumber],
+                        contexts _: [NoteContext]?) -> [Pitch] {
         noteNumbers.map { pitches[Int($0.uintValue)].require() }
     }
 }

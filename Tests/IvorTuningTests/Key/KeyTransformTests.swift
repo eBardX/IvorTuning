@@ -272,6 +272,16 @@ extension KeyTransformTests {
     }
 
     @Test
+    func transposedByRatio_custom() throws {
+        let custom = try #require(Key(accidentals: [PitchClass.bFlat, .fSharp]))
+
+        // A fifth is seven key steps.
+        #expect(custom.transposed(by: ascending(Ratio(3, 2))) == custom.transposed(by: keySteps(7)))
+        #expect(custom.transposed(by: ascending(Ratio(3, 2))) != nil)
+        #expect(custom.transposed(by: ascending(Ratio(7, 4))) == nil)
+    }
+
+    @Test
     func transposedByRatio_nearSemitones() {
         #expect(diatonicKey(0)?.transposed(by: ascending(Ratio(3, 2))) == diatonicKey(1))
         #expect(diatonicKey(0)?.transposed(by: descending(Ratio(3, 2))) == diatonicKey(-1))

@@ -10,26 +10,26 @@ extension Key {
     /// ``minor``.
     public enum Mode: String {
 
+        /// The dorian mode.
+        case dorian
+
+        /// The locrian mode.
+        case locrian
+
+        /// The lydian mode.
+        case lydian
+
         /// The major mode (ionian).
         case major
 
         /// The minor mode (aeolian).
         case minor
 
-        /// The dorian mode.
-        case dorian
-
-        /// The phrygian mode.
-        case phrygian
-
-        /// The lydian mode.
-        case lydian
-
         /// The mixolydian mode.
         case mixolydian
 
-        /// The locrian mode.
-        case locrian
+        /// The phrygian mode.
+        case phrygian
 
         // MARK: Public Initializers
 
@@ -126,6 +126,17 @@ extension Key.Mode {
 // MARK: - CaseIterable
 
 extension Key.Mode: CaseIterable {
+
+    // MARK: Public Type Properties
+
+    /// All modes: major and minor first, then the church modes from dorian to locrian.
+    public static let allCases: [Self] = [.major,
+                                          .minor,
+                                          .dorian,
+                                          .phrygian,
+                                          .lydian,
+                                          .mixolydian,
+                                          .locrian]
 }
 
 // MARK: - Codable

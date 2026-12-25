@@ -18,6 +18,20 @@ extension EqualTemperamentTests {
     }
 
     @Test
+    func init_tooFewDivisions_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = EqualTemperament(divisions: 1)
+        }
+    }
+
+    @Test
+    func init_unisonEquivalence_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = EqualTemperament(divisions: 12, equivalenceRatio: .unison)
+        }
+    }
+
+    @Test
     func ratioForDegree_bohlenPierce() {
         // Degree 9 of 13 equal steps of the tritave.
         assertEqual(EqualTemperament.bohlenPierce.ratio(forDegree: 9),

@@ -20,6 +20,15 @@ extension PitchClassTests {
     }
 
     @Test
+    func codable_invalid() {
+        for json in [#""""#, #""H""#, #""C4""#, "1"] {
+            #expect(throws: DecodingError.self, "\(json)") {
+                try JSONDecoder().decode(PitchClass.self, from: Data(json.utf8))
+            }
+        }
+    }
+
+    @Test
     func comparable_byLetterThenAccidental() {
         #expect(PitchClass.c < PitchClass.cSharp)
         #expect(PitchClass.cSharp < PitchClass.dFlat)

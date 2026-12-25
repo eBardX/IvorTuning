@@ -11,8 +11,8 @@ extension TuningSystem where Self == JustIntonation {
     /// prime factor above 5.
     ///
     /// Covers all 12 pitch classes of the chromatic octave, including both enharmonic
-    /// tritone spellings (45:32 and 64:45). ``ratios`` has 14 elements: the tonic,
-    /// 12 interior pitch classes, and the octave.
+    /// tritone spellings (45:32 and 64:45). ``JustIntonation/ratios`` has 14 elements: the
+    /// tonic, 12 interior pitch classes, and the octave.
     ///
     /// Does not support standard pitch notation.
     public static var fiveLimitJI: JustIntonation {
@@ -21,9 +21,9 @@ extension TuningSystem where Self == JustIntonation {
 
     /// Harry Partch’s 43-tone 11-limit just scale.
     ///
-    /// The complete 43-tone scale from _Genesis of a Music_ (1949/1974), with 41
-    /// distinct pitch classes between the unison and octave. ``ratios`` has 43 elements,
-    /// matching Partch’s own count which includes both endpoints.
+    /// The complete 43-tone scale from _Genesis of a Music_ (1949/1974), with 41 distinct
+    /// pitch classes between the unison and octave. ``JustIntonation/ratios`` has 43
+    /// elements, matching Partch’s own count which includes both endpoints.
     ///
     /// Does not support standard pitch notation; its 41 interior pitch classes exceed the
     /// 35-pitch-class maximum, and 11-limit ratios have no standard spelling.
@@ -34,7 +34,7 @@ extension TuningSystem where Self == JustIntonation {
     /// Seven-limit just intonation: extends five-limit with the harmonic seventh (7:4).
     ///
     /// Adds 7:4 (~969 cents), the defining interval of 7-limit harmony. All five-limit
-    /// ratios are retained. ``ratios`` has 15 elements.
+    /// ratios are retained. ``JustIntonation/ratios`` has 15 elements.
     ///
     /// Does not fully support standard pitch notation; the harmonic seventh (7:4) has no
     /// standard spelling and diverges too far from any Pythagorean interval.

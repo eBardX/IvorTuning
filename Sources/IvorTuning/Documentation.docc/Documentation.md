@@ -91,6 +91,7 @@ tuning systems, conversion between notations, keyboard layouts, and spelling.
 - ``KeyboardToAbsolutePitchConverter``
 - ``KeyboardToStandardPitchConverter``
 - ``AbsoluteToStandardPitchConverter``
+- ``NoteContext``
 
 ### Keyboard layouts
 

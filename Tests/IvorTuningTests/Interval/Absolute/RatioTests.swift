@@ -4,16 +4,14 @@
 import Testing
 import XestiNumbers
 
+// swiftlint:disable file_length
+
 struct RatioTests {
 }
 
 // MARK: -
 
 extension RatioTests {
-    @Test
-    func adding_failure() {
-    }
-
     @Test
     func adding_failure_d2() {
         assertEqual(Fixtures.diminished2.adding(Fixtures.diminished2), Fixtures.triplyDiminished3)
@@ -249,6 +247,49 @@ extension RatioTests {
     }
 
     @Test
+    func divided() {
+        assertEqual(Ratio.octave.divided(by: 1), Ratio.octave)
+        assertEqual(Ratio(4, 1).divided(by: 2), Ratio.octave)
+        assertEqual(Ratio.octave.divided(by: 12), Fixtures.minor2)
+    }
+
+    @Test
+    func divided_belowUnison_isNil() {
+        #expect(Ratio.octave.divided(by: -1) == nil)
+    }
+
+    @Test
+    func isExact() {
+        #expect(Ratio(3, 2).isExact)
+        #expect(!Ratio.octave.div(12).isExact)
+    }
+
+    @Test
+    func isUnison() {
+        #expect(Ratio.unison.isUnison)
+        #expect(!Ratio.octave.isUnison)
+    }
+
+    @Test
+    func isValid() {
+        #expect(Ratio.isValid(1))
+        #expect(Ratio.isValid(2))
+        #expect(!Ratio.isValid(0))
+        #expect(!Ratio.isValid(-2))
+    }
+
+    @Test
+    func multiplied() {
+        assertEqual(Ratio.octave.multiplied(by: 2), Ratio(4, 1))
+        assertEqual(Ratio.octave.multiplied(by: 0), Ratio.unison)
+    }
+
+    @Test
+    func multiplied_belowUnison_isNil() {
+        #expect(Ratio.octave.multiplied(by: -1) == nil)
+    }
+
+    @Test
     func plain_exact() throws {
         let ratio = try #require(Ratio(numberValue: Number(numerator: 3, denominator: 2)))
 
@@ -269,6 +310,9 @@ extension RatioTests {
 
     @Test
     func subtracting_failure() {
+        #expect(Ratio.unison.subtracting(.octave) == nil)
+        #expect(Ratio.octave.subtracting(.tritave) == nil)
+        #expect(Fixtures.perfect4.subtracting(Fixtures.perfect5) == nil)
     }
 
     @Test

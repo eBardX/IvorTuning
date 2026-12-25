@@ -33,8 +33,25 @@ extension KeySmootherTests {
     }
 
     @Test
+    func smooth_shorterThanMinimumSpan_keepsOneRun() {
+        let smoother = KeySmoother(changePenalty: 0.5,
+                                   minimumSpan: 4)
+
+        #expect(smoother.smooth([[1, 0], [1, 0]]) == [1, 1])
+    }
+
+    @Test
     func smooth_shortFinalRun_merges() {
         let costs: [[Double]] = (0..<10).map { $0 >= 8 ? [1, 0] : [0, 1] }
+        let smoother = KeySmoother(changePenalty: 0.1,
+                                   minimumSpan: 4)
+
+        #expect(smoother.smooth(costs) == Array(repeating: 0, count: 10))
+    }
+
+    @Test
+    func smooth_shortFirstRun_merges() {
+        let costs: [[Double]] = (0..<10).map { $0 < 2 ? [1, 0] : [0, 1] }
         let smoother = KeySmoother(changePenalty: 0.1,
                                    minimumSpan: 4)
 

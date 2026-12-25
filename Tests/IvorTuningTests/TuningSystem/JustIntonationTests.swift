@@ -24,6 +24,20 @@ extension JustIntonationTests {
     }
 
     @Test
+    func init_inexactRatio_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = JustIntonation(ratios: [Ratio(cents: 700)])
+        }
+    }
+
+    @Test
+    func init_unisonEquivalence_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = JustIntonation(ratios: [], equivalenceRatio: .unison)
+        }
+    }
+
+    @Test
     func ratioForDegree_matchesRatios() throws {
         let majorThird = try #require(Ratio(numberValue: Number(5) / Number(4)))
         let fifth = try #require(Ratio(numberValue: Number(3) / Number(2)))

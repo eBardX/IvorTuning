@@ -11,6 +11,7 @@ public protocol PitchProtocol<IntervalType>: Codable,
 
     // MARK: Public Associated Types
 
+    /// The type of the interval between two pitches of this type.
     associatedtype IntervalType: IntervalProtocol
 
     // MARK: Public Instance Methods

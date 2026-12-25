@@ -98,12 +98,15 @@ extension PitchSpellingTests {
     }
 
     @Test
-    func spell_contextual_isMeredithThenSmoothing() {
-        // The contextual case is Meredith, followed by smoothing.
+    func spell_contextual_isIntervalsThenSmoothing() {
+        // The contextual case spells by intervals, followed by smoothing.
         let passage: [NoteNumber] = [61, 63, 65, 66, 68, 70, 72, 73, 61, 63, 65, 66, 68, 70, 72, 73]
-        let expected = ShiftSmoother().smooth(MeredithPitchSpeller().spell(passage))
+        let contexts = passage.indices.map { NoteContext(attack: Double($0) / 4, duration: 0.25) }
+        let speller = IntervalPitchSpeller()
 
-        #expect(PitchSpelling.contextual.spell(passage) == expected)
+        #expect(PitchSpelling.contextual.spell(passage) == ShiftSmoother().smooth(speller.spell(passage)))
+        #expect(PitchSpelling.contextual.spell(passage, contexts: contexts)
+            == ShiftSmoother().smooth(speller.spell(passage, contexts: contexts)))
         #expect(PitchSpelling.contextual.spell(eMajor)[6] == "D#5")
     }
 }

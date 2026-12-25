@@ -7,7 +7,7 @@
 //   octave in a tuning system where enharmonics sound the same: then the names are arbitrary, and
 //   context decides. In a tuning that tells enharmonics apart, the names are the pitches the
 //   instrument has: on a meantone keyboard, the key between G and A *is* G♯.
-// - Every other layout is spelled by context (`contextual`): `MeredithPitchSpeller`, then
+// - Every other layout is spelled by context (`contextual`): `IntervalPitchSpeller`, then
 //   `ShiftSmoother`. It spells every key as a 12-TET pitch, so it needs 12 keys per octave.
 internal enum PitchSpelling {
     case contextual
@@ -72,13 +72,16 @@ extension PitchSpelling: PitchSpeller {
 
     // MARK: Internal Instance Methods
 
-    internal func spell(_ noteNumbers: [NoteNumber]) -> [Pitch] {
+    internal func spell(_ noteNumbers: [NoteNumber],
+                        contexts: [NoteContext]?) -> [Pitch] {
         switch self {
         case .contextual:
-            ShiftSmoother().smooth(MeredithPitchSpeller().spell(noteNumbers))
+            ShiftSmoother().smooth(IntervalPitchSpeller().spell(noteNumbers,
+                                                                contexts: contexts))
 
         case let .layout(speller):
-            speller.spell(noteNumbers)
+            speller.spell(noteNumbers,
+                          contexts: contexts)
         }
     }
 }

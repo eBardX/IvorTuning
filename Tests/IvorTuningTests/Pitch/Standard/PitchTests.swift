@@ -1,5 +1,6 @@
 // © 2025–2026 John Gary Pusey (see LICENSE.md)
 
+import Foundation
 @testable import IvorTuning
 import Testing
 
@@ -12,13 +13,57 @@ struct PitchTests {
 
 extension PitchTests {
     @Test
+    func codable() throws {
+        for original in [Pitch.c4, .cSharp4, .aFlat2] {
+            let data = try JSONEncoder().encode(original)
+
+            #expect(try JSONDecoder().decode(Pitch.self, from: data) == original)
+        }
+
+        #expect(try JSONDecoder().decode(Pitch.self, from: Data(#""C#4""#.utf8)) == .cSharp4)
+    }
+
+    @Test
+    func codable_encoding() throws {
+        let data = try JSONEncoder().encode(Pitch.cSharp4)
+
+        #expect(String(bytes: data, encoding: .utf8) == #""C♯4""#)
+    }
+
+    @Test
+    func codable_invalid() {
+        for json in [#""""#, #""H4""#, #""C""#, #""C10""#, "60"] {
+            #expect(throws: DecodingError.self, "\(json)") {
+                try JSONDecoder().decode(Pitch.self, from: Data(json.utf8))
+            }
+        }
+    }
+
+    @Test
     func description() {
         #expect(Pitch.cSharp4.description == "C♯4")
         #expect(Pitch.cSharp4.plain == "C#4")
     }
 
     @Test
+    func init_stringValue() throws {
+        #expect(try Pitch(stringValue: "C♯4") == .cSharp4)
+        #expect(try Pitch(stringValue: "Ab2") == .aFlat2)
+    }
+
+    @Test
+    func init_stringValue_invalid() {
+        #expect(throws: ParseError.self) { try Pitch(stringValue: "") }
+        #expect(throws: ParseError.self) { try Pitch(stringValue: "H4") }
+        #expect(throws: ParseError.self) { try Pitch(stringValue: "C") }
+        #expect(throws: ParseError.self) { try Pitch(stringValue: "C10") }
+    }
+
+    @Test
     func intervalFailure() {
+        // 34 fifths apart, one more than the widest interval with a name
+        #expect(Pitch.fDoubleFlat4.interval(to: .bDoubleSharp4) == nil)
+        #expect(Pitch.bDoubleSharp4.interval(to: .fDoubleFlat4) == nil)
     }
 
     @Test
@@ -473,6 +518,15 @@ extension PitchTests {
         #expect(Pitch.aFlat2.transposed(by: DirectedInterval(interval: .diminished8, direction: .ascending)) == .aDoubleFlat3)
         #expect(Pitch.aFlat2.transposed(by: DirectedInterval(interval: .perfect8, direction: .ascending)) == .aFlat3)
         #expect(Pitch.aFlat2.transposed(by: DirectedInterval(interval: .augmented8, direction: .ascending)) == .a3)
+    }
+
+    @Test
+    func transposed_beyondOctaveRange_isNil() {
+        let highest: Pitch = "C9"
+        let lowest: Pitch = "C-1"
+
+        #expect(highest.transposed(by: ascending(.perfect8)) == nil)
+        #expect(lowest.transposed(by: descending(.minor2)) == nil)
     }
 
     @Test

@@ -4,6 +4,20 @@ extension Key.Signature {
 
     // MARK: Public Instance Methods
 
+    /// Returns this signature inverted around a range of MIDI note numbers.
+    ///
+    /// The signature is reflected around C, then transposed up by the key steps the range’s
+    /// bounds add up to, as transposing by key steps does. This assumes 12 keys to the octave.
+    ///
+    /// - Parameter noteRange:  The range of note numbers to invert around.
+    ///
+    /// - Returns:  The inverted signature, or `nil` if no enharmonic equivalent fits in single
+    ///             accidentals.
+    public func inverted(around noteRange: ClosedRange<NoteNumber>) -> Self? {
+        Self._signature(LineOfFifths.inverted(fifthChainPositions,
+                                              around: noteRange))
+    }
+
     /// Returns this signature inverted around a range of pitches.
     ///
     /// Each of the signature’s seven pitch classes is reflected, so the result is exact and the
@@ -19,20 +33,6 @@ extension Key.Signature {
     public func inverted(around pitchRange: ClosedRange<Pitch>) -> Self? {
         Self._signature(LineOfFifths.inverted(fifthChainPositions,
                                               around: pitchRange))
-    }
-
-    /// Returns this signature inverted around a range of MIDI note numbers.
-    ///
-    /// The signature is reflected around C, then transposed up by the key steps the range’s
-    /// bounds add up to, as transposing by key steps does. This assumes 12 keys to the octave.
-    ///
-    /// - Parameter noteRange:  The range of note numbers to invert around.
-    ///
-    /// - Returns:  The inverted signature, or `nil` if no enharmonic equivalent fits in single
-    ///             accidentals.
-    public func inverted(around noteRange: ClosedRange<NoteNumber>) -> Self? {
-        Self._signature(LineOfFifths.inverted(fifthChainPositions,
-                                              around: noteRange))
     }
 
     /// Returns this signature transposed by a directed interval in standard notation.

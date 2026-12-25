@@ -4,7 +4,7 @@ extension KeyDetector {
 
     // MARK: Public Nested Types
 
-    /// Whether a ``KeyDetector`` lets the key change between segments.
+    /// A setting for whether a ``KeyDetector`` lets the key change between segments.
     public enum Changes {
 
         /// A key that changes where the music does, as readily as the sensitivity says.

@@ -15,6 +15,36 @@ struct KeyboardToStandardPitchConverterTests {
 
 extension KeyboardToStandardPitchConverterTests {
     @Test
+    func convert_contexts_countMismatch_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = KeyboardToStandardPitchConverter().convert([60], contexts: [])
+        }
+    }
+
+    @Test
+    func convert_contexts_followsTheLines() throws {
+        // C E G C, then the key between G and A, and up to A: with the times known, it's G♯.
+        let noteNumbers: [NoteNumber] = [60, 64, 67, 72, 68, 69, 65, 60]
+        let contexts = noteNumbers.indices.map { NoteContext(attack: Double($0) / 4, duration: 0.25) }
+        let meantone = try KeyboardToStandardPitchConverter(keyboardLayout: .piano,
+                                                            tuningSystem: LinearTemperament.quarterCommaMeantone)
+
+        #expect(converter.convert(noteNumbers)[4] == "Ab4")
+        #expect(converter.convert(noteNumbers, contexts: contexts)[4] == "G#4")
+        #expect(meantone.convert(noteNumbers, contexts: contexts) == meantone.convert(noteNumbers))
+    }
+
+    @Test
+    func convert_contexts_unmappedKeyIsNil() throws {
+        let layout = try KeyboardLayout(pitchClasses: [.c, nil, .d, nil, .e, .f, nil, .g, nil, .a, nil, .b])
+        let spelled = try KeyboardToStandardPitchConverter(keyboardLayout: layout,
+                                                           tuningSystem: EqualTemperament.edo12)
+        let contexts = (0..<3).map { NoteContext(attack: Double($0) / 4, duration: 0.25) }
+
+        #expect(spelled.convert([60, 61, 62], contexts: contexts) == ["C4", nil, "D4"])
+    }
+
+    @Test
     func convert_default_sequenceUsesContext() {
         let result = converter.convert(eMajor)
 

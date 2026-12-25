@@ -15,7 +15,8 @@ private import XestiTools
 ///   surrounding passage implies, so it needs 12 keys per octave.
 ///
 /// Context-aware spelling needs the whole passage, so convert a sequence with
-/// ``convert(_:)-([NoteNumber])``. Converting a single note number gives it no context: a lone
+/// ``convert(_:contexts:)``, or with ``convert(_:)-([NoteNumber])`` if the notes’ times aren’t
+/// known. Converting a single note number gives it no context: a lone
 /// note always gets the default spelling — naturals for white keys, and B♭, C♯, E♭, F♯ and G♯ for
 /// black keys.
 public struct KeyboardToStandardPitchConverter {
@@ -99,6 +100,47 @@ public struct KeyboardToStandardPitchConverter {
     private let pitchSpelling: PitchSpelling
 }
 
+// MARK: -
+
+extension KeyboardToStandardPitchConverter {
+
+    // MARK: Public Instance Methods
+
+    /// Returns the spelled pitch of each key, spelling the whole sequence together with the help
+    /// of the notes’ times and parts.
+    ///
+    /// The contexts change only how a key is spelled by context. A layout’s own names never
+    /// depend on them.
+    ///
+    /// - Parameter noteNumbers:    The MIDI note numbers to convert, in performance order: by
+    ///                             onset time, then from low to high within a chord.
+    /// - Parameter contexts:       When each note sounds and in which part, index-aligned with
+    ///                             `noteNumbers`.
+    ///
+    /// - Returns:  The spelled pitches, index-aligned with `noteNumbers`. An element is `nil` if
+    ///             its key is unmapped or can’t be spelled.
+    /// - Precondition: `contexts` must have as many elements as `noteNumbers`.
+    public func convert(_ noteNumbers: [NoteNumber],
+                        contexts: [NoteContext]) -> [Pitch?] {
+        precondition(contexts.count == noteNumbers.count, "Each note needs a context")
+
+        return _convert(noteNumbers,
+                        contexts: contexts)
+    }
+
+    // MARK: Private Instance Methods
+
+    private func _convert(_ noteNumbers: [NoteNumber],
+                          contexts: [NoteContext]?) -> [Pitch?] {
+        let mappedNumbers = noteNumbers.map {
+            mappedKeys[Int($0.uintValue)] && pitchSpelling.canSpell($0) ? $0 : nil
+        }
+
+        return pitchSpelling.spellMapped(mappedNumbers,
+                                         contexts: contexts)
+    }
+}
+
 // MARK: - PitchConverter
 
 extension KeyboardToStandardPitchConverter: PitchConverter {
@@ -119,14 +161,16 @@ extension KeyboardToStandardPitchConverter: PitchConverter {
 
     /// Returns the spelled pitch of each key, spelling the whole sequence together.
     ///
+    /// Context-aware spelling does better if it knows when each note sounds and in which part, so
+    /// prefer ``convert(_:contexts:)`` where that is known.
+    ///
     /// - Parameter noteNumbers:    The MIDI note numbers to convert, in performance order: by
     ///                             onset time, then from low to high within a chord.
     ///
     /// - Returns:  The spelled pitches, index-aligned with `noteNumbers`. An element is `nil` if
     ///             its key is unmapped or can’t be spelled.
     public func convert(_ noteNumbers: [NoteNumber]) -> [Pitch?] {
-        pitchSpelling.spellMapped(noteNumbers.map {
-            mappedKeys[Int($0.uintValue)] && pitchSpelling.canSpell($0) ? $0 : nil
-        })
+        _convert(noteNumbers,
+                 contexts: nil)
     }
 }

@@ -4,8 +4,9 @@ extension KeyDetector {
 
     // MARK: Internal Nested Types
 
-    // The constants a `KeyDetector` works with, apart from its finder’s. `default` holds the
-    // values calibrated in stage 3 of DETECT_KEYS_PLAN.md; the evaluation harness tries others.
+    // The constants a `KeyDetector` works with, apart from its finder’s. `default` holds the values
+    // calibrated on the music21 corpora (chorales, madrigals, quartets and songs); an evaluation
+    // harness tries others.
     internal struct Parameters {
 
         // MARK: Internal Initializers
@@ -40,12 +41,11 @@ extension KeyDetector.Parameters {
     // MARK: Internal Type Properties
 
     //
-    // From the evaluation (see Findings in DETECT_KEYS_PLAN.md): at `.usual` the works that
-    // change key had about as many changes as their editions (71 against 61); `.fewer` added
-    // no change to any one-key work; `.more` found the most spliced-in changes within two
-    // bars. The steps between are roughly geometric. A span of 4 did as well as 2 at these
-    // penalties, and better than 8. A mode margin of 0 already named the edition’s mode in
-    // 91% of works.
+    // From the evaluation on the music21 corpora: at `.usual` the works that change key had about
+    // as many changes as their editions (71 against 61); `.fewer` added no change to any one-key
+    // work; `.more` found the most spliced-in changes within two bars. The steps between are
+    // roughly geometric. A span of 4 did as well as 2 at these penalties, and better than 8. A mode
+    // margin of 0 already named the edition’s mode in 91% of works.
     internal static let `default` = Self(changePenalties: [.fewer: 32,
                                                            .fewerThanUsual: 12,
                                                            .usual: 6,

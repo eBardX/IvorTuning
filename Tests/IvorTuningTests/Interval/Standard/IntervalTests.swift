@@ -1,5 +1,6 @@
 // © 2025–2026 John Gary Pusey (see LICENSE.md)
 
+import Foundation
 @testable import IvorTuning
 import Testing
 import XestiTools
@@ -241,6 +242,26 @@ extension IntervalTests {
     }
 
     @Test
+    func codable() throws {
+        for original in [Interval.perfect1, .minor3, .doublyAugmented4, .major10] {
+            let data = try JSONEncoder().encode(original)
+
+            #expect(try JSONDecoder().decode(Interval.self, from: data) == original)
+        }
+
+        #expect(try JSONDecoder().decode(Interval.self, from: Data(#""P5""#.utf8)) == .perfect5)
+    }
+
+    @Test
+    func codable_invalid() {
+        for json in [#""""#, #""X5""#, #""P3""#, #""d1""#, "5"] {
+            #expect(throws: DecodingError.self, "\(json)") {
+                try JSONDecoder().decode(Interval.self, from: Data(json.utf8))
+            }
+        }
+    }
+
+    @Test
     func comparable_bySizeThenQuality() throws {
         #expect(Interval.perfect1 < Interval.minor3)
         #expect(Interval.minor3 < Interval.major3)
@@ -249,6 +270,15 @@ extension IntervalTests {
         #expect(Interval.augmented4 < Interval.diminished5)
         #expect(Interval.diminished5 < Interval.perfect5)
         #expect(try !(Interval.perfect5 < Interval(quality: .perfect, size: 5)))
+    }
+
+    @Test
+    func deconstructed() {
+        #expect(Interval.major3.deconstructed() == (.major3, 0))
+        #expect(Interval.perfect8.deconstructed() == (.perfect8, 0))
+        #expect(Interval.augmented8.deconstructed() == (.augmented1, 1))
+        #expect(Interval.major10.deconstructed() == (.major3, 1))
+        #expect(Interval.perfect15.deconstructed() == (.perfect8, 1))
     }
 
     @Test
@@ -344,6 +374,21 @@ extension IntervalTests {
         #expect(throws: Interval.InvalidCombinationError.self) {
             try Interval(quality: .perfect, size: 10)
         }
+    }
+
+    @Test
+    func init_stringValue() throws {
+        #expect(try Interval(stringValue: "P5") == .perfect5)
+        #expect(try Interval(stringValue: "m10") == .minor10)
+        #expect(try Interval(stringValue: "AA4") == .doublyAugmented4)
+    }
+
+    @Test
+    func init_stringValue_invalid() {
+        #expect(throws: ParseError.self) { try Interval(stringValue: "") }
+        #expect(throws: ParseError.self) { try Interval(stringValue: "X5") }
+        #expect(throws: ParseError.self) { try Interval(stringValue: "P3") }
+        #expect(throws: ParseError.self) { try Interval(stringValue: "P") }
     }
 
     @Test

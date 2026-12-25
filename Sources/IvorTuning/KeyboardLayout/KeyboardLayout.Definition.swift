@@ -4,7 +4,8 @@ extension KeyboardLayout {
 
     // MARK: Public Nested Types
 
-    /// What a keyboard layout was built from: exactly the arguments of one of its initializers.
+    /// The description a keyboard layout was built from: exactly the arguments of one of its
+    /// initializers.
     ///
     /// Read a layout’s ``KeyboardLayout/definition`` to export it or show it in an editor, and
     /// pass a definition to ``KeyboardLayout/init(_:)`` to build a layout from one. A definition

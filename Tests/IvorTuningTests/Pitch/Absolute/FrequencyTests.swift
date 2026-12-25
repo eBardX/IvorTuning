@@ -12,10 +12,6 @@ struct FrequencyTests {
 
 extension FrequencyTests {
     @Test
-    func intervalFailure() {
-    }
-
-    @Test
     func intervalSuccess1() {
         assertEqual(Fixtures.c4.interval(to: Fixtures.c4), (Fixtures.perfect1, .same))
         assertEqual(Fixtures.c4.interval(to: Fixtures.cSharp4), (Fixtures.augmented1, .ascending))
@@ -371,6 +367,9 @@ extension FrequencyTests {
 
     @Test
     func transposeAscFailure() {
+        let highest = Frequency(uintValue: .max)
+
+        #expect(highest?.transposed(by: ascending(Ratio.octave)) == nil)
     }
 
     @Test
@@ -467,6 +466,9 @@ extension FrequencyTests {
 
     @Test
     func transposeDescFailure() {
+        let lowest = Frequency(uintValue: 1)
+
+        #expect(lowest?.transposed(by: descending(Ratio.tritave)) == nil)
     }
 
     @Test

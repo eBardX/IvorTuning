@@ -52,6 +52,13 @@ extension DirectedIntervalTests {
     }
 
     @Test
+    func comparable_unisons_areNotOrdered() {
+        let unison = DirectedInterval(interval: Interval.perfect1, direction: .same)
+
+        #expect(!(unison < unison)) // swiftlint:disable:this identical_operands
+    }
+
+    @Test
     func hashable_matchesEquality() {
         let upThird = DirectedInterval(interval: Interval.major3, direction: .ascending)
         let downThird = DirectedInterval(interval: Interval.major3, direction: .descending)
@@ -76,10 +83,24 @@ extension DirectedIntervalTests {
     }
 
     @Test
+    func init_intervalWithoutDirection_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = DirectedInterval(interval: Interval.major2, direction: .same)
+        }
+    }
+
+    @Test
     func init_same() {
         let di = DirectedInterval(interval: Interval.perfect1, direction: .same)
 
         #expect(di.direction == .same)
         #expect(di.interval == Interval.perfect1)
+    }
+
+    @Test
+    func init_unisonWithDirection_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = DirectedInterval(interval: Interval.perfect1, direction: .ascending)
+        }
     }
 }

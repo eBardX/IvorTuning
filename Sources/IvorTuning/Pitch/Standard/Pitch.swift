@@ -4,7 +4,7 @@ private import XestiTools
 
 /// A musical pitch in scientific pitch notation (SPN), identified by pitch class and octave
 /// number. SPN is defined for tuning systems with a 2:1 octave as their interval of equivalence
-/// only; systems with a different interval of equivalence (e.g., Bohlen-Pierce) cannot be
+/// only; systems with a different interval of equivalence (e.g., Bohlen–Pierce) cannot be
 /// represented using standard pitch notation.
 public struct Pitch {
 

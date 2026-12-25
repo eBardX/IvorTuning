@@ -31,7 +31,7 @@ public struct KeyDetector {
 
     // MARK: Public Instance Properties
 
-    /// Whether the key may change between segments.
+    /// The setting for whether the key may change between segments.
     public let changes: Changes
 
     // MARK: Internal Initializers
@@ -66,12 +66,12 @@ extension KeyDetector {
     /// - Parameter keys:           The passage’s keys, in order. Any key can be given, including
     ///                             church modes and custom signatures.
     /// - Parameter spans:          The music each key covers, as segments: `spans[i]` runs from
-    ///                             `keys[i]` to `keys[i + 1]`, the last to the end. Must have as
-    ///                             many elements as `keys`.
+    ///                             `keys[i]` to `keys[i + 1]`, the last to the end.
     /// - Parameter sensitivity:    How readily a key is kept: ``Sensitivity/fewer`` keeps the
     ///                             fewest.
     ///
     /// - Returns:  A flag per key, index-aligned with `keys`: `true` to keep it.
+    /// - Precondition: `spans` must have as many elements as `keys`.
     public func keptKeys(_ keys: [Key],
                          spans: [[Segment<Pitch>]],
                          sensitivity: Sensitivity) -> [Bool] {
@@ -83,6 +83,16 @@ extension KeyDetector {
     /// Returns which of a passage’s keys to keep, so that only its predominant keys remain.
     ///
     /// As the overload for spelled pitches does, but with key numbers read as piano keys.
+    ///
+    /// - Parameter keys:           The passage’s keys, in order. Any key can be given, including
+    ///                             church modes and custom signatures.
+    /// - Parameter spans:          The music each key covers, as segments of key numbers: `spans[i]`
+    ///                             runs from `keys[i]` to `keys[i + 1]`, the last to the end.
+    /// - Parameter sensitivity:    How readily a key is kept: ``Sensitivity/fewer`` keeps the
+    ///                             fewest.
+    ///
+    /// - Returns:  A flag per key, index-aligned with `keys`: `true` to keep it.
+    /// - Precondition: `spans` must have as many elements as `keys`.
     public func keptKeys(_ keys: [Key],
                          spans: [[Segment<NoteNumber>]],
                          sensitivity: Sensitivity) -> [Bool] {
@@ -95,6 +105,16 @@ extension KeyDetector {
     ///
     /// As the overload for spelled pitches does, but with frequencies read as the nearest notes
     /// of a 12-TET grid fitted to every span together.
+    ///
+    /// - Parameter keys:           The passage’s keys, in order. Any key can be given, including
+    ///                             church modes and custom signatures.
+    /// - Parameter spans:          The music each key covers, as segments of frequencies: `spans[i]`
+    ///                             runs from `keys[i]` to `keys[i + 1]`, the last to the end.
+    /// - Parameter sensitivity:    How readily a key is kept: ``Sensitivity/fewer`` keeps the
+    ///                             fewest.
+    ///
+    /// - Returns:  A flag per key, index-aligned with `keys`: `true` to keep it.
+    /// - Precondition: `spans` must have as many elements as `keys`.
     public func keptKeys(_ keys: [Key],
                          spans: [[Segment<Frequency>]],
                          sensitivity: Sensitivity) -> [Bool] {

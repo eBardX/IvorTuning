@@ -24,9 +24,9 @@ internal struct ProfileKeyFinder {
 
     // MARK: Internal Instance Properties
 
-    // The cost of atonal for a segment with pitches. From the evaluation in stage 3 of
-    // DETECT_KEYS_PLAN.md: from 0.80 no tonal work in the corpora came back atonal, and up to
-    // 0.90 every generated twelve-tone piece did.
+    // The cost of atonal for a segment with pitches. From the evaluation on the music21 corpora:
+    // from 0.80 no tonal work came back atonal, and up to 0.90 every generated twelve-tone piece
+    // did.
     internal let atonalCost: Double
 
     internal let profile: Profile
@@ -104,6 +104,16 @@ extension ProfileKeyFinder: KeyFinder {
 
         case let .diatonic(diatonic):
             switch diatonic.mode {
+            case .major,
+                 .minor:
+                guard let mode = diatonic.mode,
+                      let tonic = diatonic.tonic
+                else { return atonalCost }
+
+                return 1 - Self.correlation(weights.values,
+                                            profile.values(for: mode),
+                                            rotation: tonic.semitone)
+
             case nil:
                 let major = Key.diatonic(fifths: diatonic.fifths,
                                          mode: .major)
@@ -114,16 +124,6 @@ extension ProfileKeyFinder: KeyFinder {
                     .compactMap(\.self)
                     .map { cost(of: $0, for: weights) }
                     .min() ?? atonalCost
-
-            case .major,
-                 .minor:
-                guard let mode = diatonic.mode,
-                      let tonic = diatonic.tonic
-                else { return atonalCost }
-
-                return 1 - Self.correlation(weights.values,
-                                            profile.values(for: mode),
-                                            rotation: tonic.semitone)
 
             default:
                 return 1 - Self.correlation(weights.values,

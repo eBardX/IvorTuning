@@ -11,6 +11,15 @@ struct KeyDetectorDetectingTests {
 
 extension KeyDetectorDetectingTests {
     @Test
+    func keptKeys_weightedSpans_countMismatch_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = KeyDetector().keptKeys([.atonal],
+                                       weightedSpans: [],
+                                       sensitivity: .usual)
+        }
+    }
+
+    @Test
     func keptKeys_weightedSpans_dropsRepeatedKey() {
         let cMajor = uniformWeights(majorScaleSteps)
         let keys = [knownDiatonicKey(0, .major), knownDiatonicKey(0, .major)]

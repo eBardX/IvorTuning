@@ -20,7 +20,7 @@ struct ShiftSmootherTests {
 extension ShiftSmootherTests {
     @Test
     func init_defaults() {
-        #expect(smoother.chunkSize == 8)
+        #expect(smoother.chunkSize == 4)
         #expect(smoother.pull == 0.2)
     }
 
@@ -102,6 +102,7 @@ extension ShiftSmootherTests {
         // B♯-2, below the lowest octave, so both keep their spellings.
         let pitches: [Pitch] = ["Dbb4", "Dbb4", "Dbb4", "Dbb4", "Dbb4", "Dbb4", "G#4", "C-1"]
 
-        #expect(smoother.smooth(pitches) == ["C4", "C4", "C4", "C4", "C4", "C4", "G#4", "C-1"])
+        #expect(ShiftSmoother(chunkSize: 8).smooth(pitches)
+            == ["C4", "C4", "C4", "C4", "C4", "C4", "G#4", "C-1"])
     }
 }

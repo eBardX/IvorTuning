@@ -1,6 +1,6 @@
 // © 2026 John Gary Pusey (see LICENSE.md)
 
-/// How strictly a converter matches a pitch to a key of a ``KeyboardLayout``.
+/// The strictness with which a converter matches a pitch to a key of a ``KeyboardLayout``.
 ///
 /// Matching is acoustic: a pitch matches a key if it *sounds* close enough, regardless of its
 /// spelling. In either mode, a pitch beyond the lowest or highest key matches that key only if it

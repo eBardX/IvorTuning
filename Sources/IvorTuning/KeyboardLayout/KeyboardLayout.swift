@@ -80,12 +80,12 @@ public struct KeyboardLayout {
                                referenceNote: referenceNote))
     }
 
-    /// Low level: creates a layout with an explicit frequency for every MIDI note number, with no
-    /// repeating pattern.
+    /// Creates a layout with an explicit frequency for every MIDI note number, with no repeating
+    /// pattern.
     ///
-    /// Element `n` is the frequency of MIDI note number `n`. The frequencies need not ascend, and
-    /// two keys may sound the same pitch. Intended for per-key tuning tables, such as a MIDI
-    /// Tuning Standard bulk dump.
+    /// This is a low-level initializer. Element `n` is the frequency of MIDI note number `n`. The
+    /// frequencies need not ascend, and two keys may sound the same pitch. Intended for per-key
+    /// tuning tables, such as a MIDI Tuning Standard bulk dump.
     ///
     /// - Parameter frequencies:    Exactly 128 frequencies, one per MIDI note number. `nil` means
     ///                             the key is unmapped.
@@ -128,14 +128,15 @@ public struct KeyboardLayout {
                                     anchorOctave: anchorOctave))
     }
 
-    /// Low level: creates a layout whose keys are described by explicit ratios, tuned
-    /// independently of any tuning system or pitch standard.
+    /// Creates a layout whose keys are described by explicit ratios, tuned independently of any
+    /// tuning system or pitch standard.
     ///
-    /// Each element is the position of its key within one period, in [1, `equivalenceRatio`).
-    /// Slot `i` in period `p` sounds `ratios[i] × equivalenceRatio^p`, and key `referenceNote`
-    /// sounds `referenceFrequency`. Only the ratios’ relative values matter, so `ratios[0]` need
-    /// not be the unison, and the layout need not contain the unison at all. The ratios need not
-    /// ascend, and two keys may sound the same pitch. Intended for `.kbm`/`.scl` import.
+    /// This is a low-level initializer. Each element is the position of its key within one period,
+    /// in [1, `equivalenceRatio`). Slot `i` in period `p` sounds `ratios[i] × equivalenceRatio^p`,
+    /// and key `referenceNote` sounds `referenceFrequency`. Only the ratios’ relative values
+    /// matter, so `ratios[0]` need not be the unison, and the layout need not contain the unison at
+    /// all. The ratios need not ascend, and two keys may sound the same pitch. Intended for
+    /// `.kbm`/`.scl` import.
     ///
     /// - Parameter ratios:             One ratio per key in a period. `nil` means the key is
     ///                                 unmapped.

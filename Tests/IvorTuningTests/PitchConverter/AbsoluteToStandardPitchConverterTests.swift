@@ -20,6 +20,23 @@ struct AbsoluteToStandardPitchConverterTests {
 
 extension AbsoluteToStandardPitchConverterTests {
     @Test
+    func convert_contexts_countMismatch_traps() async {
+        await #expect(processExitsWith: .failure) {
+            _ = AbsoluteToStandardPitchConverter().convert([440], contexts: [])
+        }
+    }
+
+    @Test
+    func convert_contexts_matchesConvertingTheKeys() {
+        let noteNumbers: [NoteNumber] = [60, 64, 67, 72, 68, 69, 65, 60]
+        let frequencies = noteNumbers.map { KeyboardToAbsolutePitchConverter().convert($0).require() }
+        let contexts = noteNumbers.indices.map { NoteContext(attack: Double($0) / 4, duration: 0.25) }
+
+        #expect(converter.convert(frequencies, contexts: contexts)
+            == KeyboardToStandardPitchConverter().convert(noteNumbers, contexts: contexts))
+    }
+
+    @Test
     func convert_default_sequenceUsesContext() {
         let result = converter.convert(eMajor)
 

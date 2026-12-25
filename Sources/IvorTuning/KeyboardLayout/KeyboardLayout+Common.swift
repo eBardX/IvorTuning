@@ -6,11 +6,11 @@ extension KeyboardLayout {
 
     // MARK: Public Type Properties
 
-    /// Bohlen-Pierce on 13 keys per tritave: degrees 0–12, one per key, with degree 0 on MIDI note
+    /// Bohlen–Pierce on 13 keys per tritave: degrees 0–12, one per key, with degree 0 on MIDI note
     /// number 60.
     ///
     /// MIDI note number 69 (degree 9) is the reference key, so with ``PitchStandard/a440`` it
-    /// sounds 440 Hz, and key 60 sounds about 205.7 Hz. No established Bohlen-Pierce reference
+    /// sounds 440 Hz, and key 60 sounds about 205.7 Hz. No established Bohlen–Pierce reference
     /// pitch exists; keeping MIDI note number 69 at the pitch standard’s frequency follows the MIDI
     /// tuning convention. Use it with ``EqualTemperament/bohlenPierce``.
     public static let bohlenPierce = (try? KeyboardLayout(degrees: Array(0..<13))).require()

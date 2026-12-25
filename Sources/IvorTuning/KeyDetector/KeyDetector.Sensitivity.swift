@@ -4,7 +4,7 @@ extension KeyDetector {
 
     // MARK: Public Nested Types
 
-    /// How readily a ``KeyDetector`` changes key, or keeps a key when simplifying.
+    /// The readiness with which a ``KeyDetector`` changes key, or keeps a key when simplifying.
     ///
     /// More sensitivity finds shorter excursions to other keys.
     public enum Sensitivity {
@@ -15,20 +15,29 @@ extension KeyDetector {
         /// Fewer changes than usual.
         case fewerThanUsual
 
-        /// The usual number of changes.
-        case usual
+        /// The most changes.
+        case more
 
         /// More changes than usual.
         case moreThanUsual
 
-        /// The most changes.
-        case more
+        /// The usual number of changes.
+        case usual
     }
 }
 
 // MARK: - CaseIterable
 
 extension KeyDetector.Sensitivity: CaseIterable {
+
+    // MARK: Public Type Properties
+
+    /// All sensitivities, from the fewest changes to the most.
+    public static let allCases: [Self] = [.fewer,
+                                          .fewerThanUsual,
+                                          .usual,
+                                          .moreThanUsual,
+                                          .more]
 }
 
 // MARK: - Equatable

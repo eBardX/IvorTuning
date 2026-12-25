@@ -24,6 +24,20 @@ extension PitchNotationTests {
     }
 
     @Test
+    func codable_invalid() {
+        for json in [#""""#, #""midi""#, #""Absolute""#, "1"] {
+            #expect(throws: DecodingError.self, "\(json)") {
+                try JSONDecoder().decode(PitchNotation.self, from: Data(json.utf8))
+            }
+        }
+    }
+
+    @Test
+    func comparable() {
+        #expect([PitchNotation.standard, .absolute, .keyboard].sorted() == [.absolute, .keyboard, .standard])
+    }
+
+    @Test
     func description() {
         #expect(PitchNotation.absolute.description == "absolute")
         #expect(PitchNotation.keyboard.description == "keyboard")

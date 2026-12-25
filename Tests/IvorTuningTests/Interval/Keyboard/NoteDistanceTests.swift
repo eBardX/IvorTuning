@@ -96,6 +96,18 @@ extension NoteDistanceTests {
     }
 
     @Test
+    func subtracting_larger() async {
+        // Documented to return `nil`, but the unsigned subtraction underflows and traps.
+        await withKnownIssue {
+            await #expect(processExitsWith: .success) {
+                let d: NoteDistance = 3
+
+                #expect(d.subtracting(7) == nil)
+            }
+        }
+    }
+
+    @Test
     func subtracting_valid() {
         let d: NoteDistance = 7
 

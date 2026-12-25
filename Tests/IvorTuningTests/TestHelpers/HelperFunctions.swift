@@ -269,6 +269,19 @@ func makePitchSpelling(_ keyboardLayout: KeyboardLayout,
                              tuningSystem: tuningSystem)
 }
 
+// The contexts of the given number of notes, one after another, a quarter note each.
+func melody(_ count: Int) -> [NoteContext] {
+    (0..<count).map { NoteContext(attack: Double($0) / 4, duration: 0.25) }
+}
+
+// A key and its context, for `previous(_:)`.
+func note(_ key: NoteNumber,
+          _ attack: Double,
+          _ duration: Double = 0.25,
+          part: Int = 0) -> (NoteNumber, NoteContext) {
+    (key, NoteContext(attack: attack, duration: duration, part: part))
+}
+
 // A segment of key numbers from C4, as (semitone above C4, weight).
 func noteSegment(_ entries: [(Int, Double)]) -> KeyDetector.Segment<NoteNumber> {
     var segment = KeyDetector.Segment<NoteNumber>()
@@ -300,6 +313,12 @@ func pitchSegment(fifths: Int,
     }
 
     return segment
+}
+
+// For each note, the index of the note that `StepwiseLines` has moving to it, if any.
+func previous(_ notes: [(key: NoteNumber, context: NoteContext)]) -> [Int?] {
+    StepwiseLines(noteNumbers: notes.map(\.key),
+                  contexts: notes.map(\.context)).previous
 }
 
 // The major or harmonic-minor scale on the given tonic (semitones above C4), weighted as
